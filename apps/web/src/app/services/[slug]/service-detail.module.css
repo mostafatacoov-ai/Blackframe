@@ -1,0 +1,313 @@
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 5% 8rem;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 3rem;
+}
+
+.breadLink {
+  transition: color 0.2s ease;
+}
+
+.breadLink:hover {
+  color: var(--foreground);
+}
+
+.breadCurrent {
+  color: var(--accent-light);
+  font-weight: 600;
+}
+
+.header {
+  max-width: 900px;
+  margin-bottom: 5rem;
+}
+
+.headerMeta {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.icon {
+  font-size: 2.8rem;
+  color: var(--accent);
+}
+
+.title {
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  margin-bottom: 1.5rem;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 1.35rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 4rem;
+  margin-bottom: 6rem;
+}
+
+.contentCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.sectionBlock {
+  padding: 3rem 3.5rem;
+}
+
+.sectionTitle {
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+  color: #fff;
+}
+
+.bodyText {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #c5c5d0;
+}
+
+.workflowSection {
+  margin-top: 1rem;
+}
+
+.sectionHeader {
+  margin-bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.stepsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.stepCard {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.stepNum {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.stepTitle {
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.stepDesc {
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* SIDEBAR SPECS */
+.sidebarCol {
+  position: sticky;
+  top: 7rem;
+  align-self: start;
+}
+
+.specsBox {
+  padding: 2.5rem;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.boxTitle {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-light);
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.featureList, .deliverablesList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.featureItem, .deliverableItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  font-size: 0.94rem;
+  color: #d8d8e2;
+  line-height: 1.5;
+}
+
+.check {
+  color: #27c93f;
+  font-weight: 800;
+}
+
+.bullet {
+  color: var(--accent-cyan);
+  font-size: 0.7rem;
+  margin-top: 4px;
+}
+
+.techGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.techBadge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #e0e0ea;
+}
+
+.sidebarCta {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.primaryBtn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: var(--accent);
+  color: #000;
+  padding: 1.1rem;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+}
+
+.primaryBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(212, 175, 55, 0.5);
+}
+
+/* RELATED WORK */
+.relatedSection {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 5rem;
+}
+
+.relatedTitle {
+  font-size: 2.2rem;
+  margin-bottom: 3rem;
+}
+
+.workGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+
+.workCard {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
+
+.workCard:hover {
+  transform: translateY(-6px);
+}
+
+.workCover {
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.workIcon {
+  font-size: 3.5rem;
+}
+
+.workInfo {
+  padding: 2rem;
+}
+
+.workClient {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.workTitle {
+  font-size: 1.35rem;
+  color: #fff;
+  margin-bottom: 0.8rem;
+}
+
+.workExcerpt {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1080px) {
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+  .sidebarCol {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .stepsGrid, .workGrid {
+    grid-template-columns: 1fr;
+  }
+  .sectionBlock, .stepCard, .specsBox {
+    padding: 2rem 1.5rem;
+  }
+  .workCard {
+    grid-template-columns: 1fr;
+  }
+  .workCover {
+    height: 140px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}

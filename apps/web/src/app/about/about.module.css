@@ -1,0 +1,263 @@
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 4rem 5% 8rem;
+}
+
+.hero {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 5rem;
+}
+
+.title {
+  font-size: clamp(2.8rem, 5.5vw, 4.4rem);
+  margin: 1.2rem 0;
+  line-height: 1.1;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+/* MANIFESTO */
+.manifestoSection {
+  margin-bottom: 7rem;
+}
+
+.manifestoCard {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 4rem;
+  padding: 4rem;
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.manifestoLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+
+.mHeading {
+  font-size: 2.5rem;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.manifestoRight {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.bodyText {
+  font-size: 1.12rem;
+  line-height: 1.8;
+  color: #c5c5d2;
+}
+
+.bodyText strong {
+  color: var(--accent-light);
+}
+
+/* TENETS */
+.tenetsSection {
+  margin-bottom: 7rem;
+}
+
+.sectionTitle {
+  font-size: 2.3rem;
+  text-align: center;
+  margin-bottom: 4rem;
+  color: #fff;
+}
+
+.tenetsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+}
+
+.tenetCard {
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-color: rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.tenetCard:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent);
+}
+
+.num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.tTitle {
+  font-size: 1.5rem;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.tDesc {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* TIMELINE */
+.timelineSection {
+  max-width: 900px;
+  margin: 0 auto 7rem;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineItem {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  gap: 2rem;
+}
+
+.timeMarker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.circle {
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+  z-index: 2;
+  margin-top: 5px;
+}
+
+.line {
+  width: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  flex-grow: 1;
+  min-height: 100px;
+}
+
+.timeContent {
+  padding: 2.5rem;
+  margin-bottom: 2.5rem;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.year {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 0.5rem;
+  display: inline-block;
+}
+
+.mTitle {
+  font-size: 1.5rem;
+  color: #fff;
+  margin-bottom: 0.8rem;
+}
+
+.mDesc {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* TEAM CTA */
+.teamCta {
+  margin-top: 4rem;
+}
+
+.ctaCard {
+  background: #0d0d14;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 20px;
+  padding: 5rem 3rem;
+  text-align: center;
+  max-width: 1000px;
+  margin: 0 auto;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.ctaCard h2 {
+  font-size: 2.4rem;
+  margin-bottom: 1rem;
+  color: #fff;
+}
+
+.ctaCard p {
+  color: var(--muted);
+  font-size: 1.15rem;
+  max-width: 600px;
+  margin: 0 auto 2.5rem;
+}
+
+.ctaButton {
+  display: inline-block;
+  background: var(--accent);
+  color: #000;
+  padding: 1.1rem 2.6rem;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.3);
+  transition: all 0.2s ease;
+}
+
+.ctaButton:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 35px rgba(212, 175, 55, 0.5);
+}
+
+@media (max-width: 1024px) {
+  .manifestoCard {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2.5rem;
+  }
+  .tenetsGrid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .timelineItem {
+    grid-template-columns: 30px 1fr;
+    gap: 1.2rem;
+  }
+  .timeContent {
+    padding: 1.8rem;
+  }
+  .ctaCard {
+    padding: 3.5rem 1.5rem;
+  }
+}

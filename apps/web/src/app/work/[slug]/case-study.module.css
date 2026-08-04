@@ -1,0 +1,327 @@
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 5% 8rem;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 3.5rem;
+}
+
+.breadLink:hover {
+  color: var(--foreground);
+}
+
+.breadCurrent {
+  color: var(--accent-light);
+  font-weight: 600;
+}
+
+.header {
+  max-width: 950px;
+  margin-bottom: 3.5rem;
+}
+
+.metaBadgeGroup {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.yearBadge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #a0a0b0;
+}
+
+.title {
+  font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+  line-height: 1.1;
+  margin-bottom: 1.2rem;
+  color: #fff;
+}
+
+.clientSubtitle {
+  font-size: 1.2rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.clientHighlight {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.heroSummary {
+  font-size: 1.35rem;
+  color: #dfdfec;
+  line-height: 1.6;
+}
+
+.visualHeroBanner {
+  width: 100%;
+  height: 480px;
+  background: radial-gradient(ellipse at center, rgba(30, 30, 50, 0.9) 0%, rgba(10, 10, 15, 0.98) 100%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 4rem;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.heroIcon {
+  font-size: 12rem;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+  animation: float 6s infinite ease-in-out;
+}
+
+.metricsBanner {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-bottom: 6rem;
+}
+
+.metricCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 16px;
+  padding: 2.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.mValue {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-light);
+  line-height: 1;
+}
+
+.mLabel {
+  font-size: 0.95rem;
+  color: #a0a0b5;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 4rem;
+  margin-bottom: 6rem;
+}
+
+.narrativeCol {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+
+.sectionCard {
+  padding: 3.5rem;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.cardSectionTag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.8rem;
+}
+
+.sectionTitle {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  color: #fff;
+}
+
+.prose {
+  font-size: 1.12rem;
+  line-height: 1.85;
+  color: #cfcfdc;
+}
+
+.quoteBlock {
+  margin-top: 1rem;
+  padding: 3.5rem;
+  background: #09090e;
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.qIcon {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  color: var(--accent);
+  line-height: 0.5;
+  opacity: 0.7;
+}
+
+.qText {
+  font-size: 1.25rem;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.7;
+}
+
+.qAuthor {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 1rem;
+}
+
+.qName {
+  font-weight: 700;
+  color: var(--accent-light);
+  font-size: 1.05rem;
+}
+
+.qRole {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* SPECS SIDEBAR */
+.specsSidebar {
+  position: sticky;
+  top: 7rem;
+  align-self: start;
+}
+
+.specPanel {
+  padding: 3rem 2.5rem;
+  border-color: rgba(0, 229, 255, 0.25);
+}
+
+.specTitle {
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #80f0ff;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.deliverableList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin-bottom: 3rem;
+}
+
+.dItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  font-size: 0.98rem;
+  color: #e0e0ea;
+  line-height: 1.5;
+}
+
+.dBullet {
+  color: var(--accent);
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+
+.specFooter {
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footerTitle {
+  font-size: 1.2rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.footerDesc {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+.inquireBtn {
+  display: block;
+  text-align: center;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 1rem;
+  border-radius: 50px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.inquireBtn:hover {
+  background: var(--accent);
+  color: #000;
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+}
+
+.backNav {
+  border-top: 1px solid var(--border);
+  padding-top: 4rem;
+  text-align: center;
+}
+
+.backLink {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent-light);
+  transition: all 0.2s ease;
+}
+
+.backLink:hover {
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 1080px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+  .specsSidebar {
+    position: static;
+  }
+  .metricsBanner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .visualHeroBanner {
+    height: 280px;
+  }
+  .heroIcon {
+    font-size: 7rem;
+  }
+  .sectionCard, .quoteBlock, .specPanel {
+    padding: 2rem 1.5rem;
+  }
+}

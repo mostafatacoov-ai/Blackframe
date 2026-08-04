@@ -1,0 +1,276 @@
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 4rem 5% 8rem;
+}
+
+.hero {
+  text-align: center;
+  max-width: 850px;
+  margin: 0 auto 5rem;
+}
+
+.title {
+  font-size: clamp(2.8rem, 5.5vw, 4.4rem);
+  margin: 1.2rem 0;
+  line-height: 1.1;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 4rem;
+}
+
+.formBox {
+  padding: 3.5rem;
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.formTitle {
+  font-size: 2rem;
+  color: #fff;
+  margin-bottom: 0.8rem;
+}
+
+.formDesc {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+
+.inlink {
+  color: var(--accent-light);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fieldGroup label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #d0d0e0;
+  letter-spacing: 0.03em;
+}
+
+.input, .select, .textarea {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.select {
+  background-color: #121218;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.input::placeholder, .textarea::placeholder {
+  color: #6a6a75;
+}
+
+.submitBtn {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 1.2rem;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.35);
+  transition: all 0.2s ease;
+  margin-top: 0.5rem;
+}
+
+.submitBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 38px rgba(212, 175, 55, 0.5);
+}
+
+/* SUCCESS STATE */
+.successMessage {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: rgba(212, 175, 55, 0.05);
+  border: 1px dashed rgba(212, 175, 55, 0.4);
+  border-radius: 16px;
+}
+
+.successIcon {
+  width: 65px;
+  height: 65px;
+  background: var(--accent);
+  color: #000;
+  font-size: 2.5rem;
+  font-weight: 800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+
+.successMessage h3 {
+  font-size: 1.8rem;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.successMessage p {
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  max-width: 480px;
+  margin: 0 auto 2rem;
+}
+
+.resetBtn {
+  background: transparent;
+  color: var(--accent-light);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  padding: 0.8rem 2rem;
+  border-radius: 30px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resetBtn:hover {
+  background: var(--accent);
+  color: #000;
+}
+
+/* OFFICES SIDEBAR */
+.officesCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.officesTitle {
+  font-size: 1.8rem;
+  color: #fff;
+}
+
+.officesGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.officeCard {
+  padding: 2rem;
+  border-color: rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease;
+}
+
+.officeCard:hover {
+  border-color: rgba(0, 229, 255, 0.4);
+}
+
+.officeType {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.officeCity {
+  font-size: 1.4rem;
+  color: #fff;
+  margin-bottom: 0.4rem;
+}
+
+.officeAddress {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.directMailBox {
+  padding: 2.5rem 2rem;
+  margin-top: 1.5rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.dmTitle {
+  font-size: 1.2rem;
+  color: #fff;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+
+.dmRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dmLabel {
+  color: var(--muted);
+}
+
+.dmMail {
+  color: var(--accent-light);
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.dmMail:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .formBox, .officeCard, .directMailBox {
+    padding: 2rem 1.5rem;
+  }
+  .dmRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
