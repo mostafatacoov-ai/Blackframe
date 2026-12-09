@@ -1,0 +1,251 @@
+{
+  "meta": {
+    "title": "Black Frame | Web Development & App Studio",
+    "description": "Black Frame designs and builds fast, bilingual websites, online stores, web platforms and mobile apps for businesses in Saudi Arabia, Egypt and beyond.",
+    "keywords": [
+      "Black Frame",
+      "web development",
+      "website design",
+      "mobile app development",
+      "e-commerce development",
+      "web applications",
+      "UI/UX design",
+      "Arabic website development",
+      "web development Saudi Arabia",
+      "web development Egypt"
+    ],
+    "og_locale": "en_US"
+  },
+  "common": {
+    "skip": "Skip to content",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "switch_lang": "اقرأ بالعربية",
+    "lang_short": "ع",
+    "lang_name": "العربية",
+    "whatsapp": "Chat on WhatsApp",
+    "whatsapp_message": "Hi Black Frame, I'd like to discuss a project."
+  },
+  "navbar": {
+    "services": "Services",
+    "work": "Work",
+    "about": "About",
+    "process": "Process",
+    "contact": "Contact",
+    "start_project": "Start a project"
+  },
+  "hero": {
+    "eyebrow": "Web development & applications studio",
+    "title_before": "We build",
+    "rotating": ["websites", "online stores", "web platforms", "mobile apps"],
+    "title_after": "that move your business forward.",
+    "sr_title": "We build websites, online stores, web platforms and mobile apps that move your business forward.",
+    "description": "Black Frame designs and engineers fast, bilingual digital products, from corporate websites and online stores to custom platforms and mobile apps, for brands across Saudi Arabia, Egypt and beyond.",
+    "btn_start": "Start your project",
+    "btn_work": "See our work",
+    "checks": ["Arabic & English", "Mobile-first", "SEO-ready"],
+    "stages_label": "Preview what we build",
+    "cursor_you": "You",
+    "cursor_team": "Black Frame"
+  },
+  "clients": {
+    "label": "Brands we've designed & built for"
+  },
+  "services": {
+    "eyebrow": "What we build",
+    "title": "Everything your business needs online, built by one team",
+    "subtitle": "From the first wireframe to launch day and beyond, we design, develop and support digital products that perform.",
+    "stack_label": "Built with modern technology",
+    "items": [
+      {
+        "id": "website",
+        "title": "Corporate & business websites",
+        "description": "Fast, bilingual websites that present your brand with authority and turn visitors into leads.",
+        "points": ["Custom design, no templates", "Arabic & English with full RTL", "SEO-ready & easy to update"]
+      },
+      {
+        "id": "ecommerce",
+        "title": "E-commerce stores",
+        "description": "Online stores built to sell, with smooth catalogues, carts, checkout, payments and promotions.",
+        "points": ["Catalogue, cart & checkout", "Payment & shipping integrations", "Offers, coupons & gift cards"]
+      },
+      {
+        "id": "webapp",
+        "title": "Web apps & platforms",
+        "description": "Custom portals, dashboards and booking systems that move your operations online.",
+        "points": ["Customer & member portals", "Dashboards & admin panels", "Bookings & workflows"]
+      },
+      {
+        "id": "mobile",
+        "title": "Mobile applications",
+        "description": "iOS and Android apps with smooth, native-quality experiences, from MVP to store launch.",
+        "points": ["iOS & Android", "Cross-platform development", "App Store & Google Play publishing"]
+      },
+      {
+        "id": "uiux",
+        "title": "UI/UX design",
+        "description": "Research-led interfaces and prototypes that make every journey clear and conversion-focused.",
+        "points": ["User flows & wireframes", "Interactive prototypes", "Design systems"]
+      },
+      {
+        "id": "support",
+        "title": "Hosting, support & growth",
+        "description": "We keep your product fast, secure and improving after launch, with hosting, maintenance and SEO.",
+        "points": ["Hosting & monitoring", "Updates & security", "Speed & SEO optimisation"]
+      }
+    ]
+  },
+  "work": {
+    "eyebrow": "Selected work",
+    "title": "Live projects we've designed and built",
+    "subtitle": "Websites, online stores and platforms running today for clients in Saudi Arabia and Egypt. Hover a project to scroll through it.",
+    "filters": {
+      "all": "All",
+      "corporate": "Corporate websites",
+      "ecommerce": "E-commerce",
+      "platform": "Web platforms"
+    },
+    "markets": {
+      "sa": "Saudi Arabia",
+      "eg": "Egypt"
+    },
+    "featured": "Featured",
+    "visit": "Visit live site",
+    "built_with": "Built with",
+    "next_title": "Your project could be next.",
+    "next_text": "Tell us what you want to build, and we'll show you how we'd approach it.",
+    "next_btn": "Start your project"
+  },
+  "about": {
+    "eyebrow": "About us",
+    "title": "A digital studio for ambitious brands",
+    "p1": "Black Frame is a web development and applications studio. We help companies turn ideas into fast, beautiful digital products, from corporate websites and online stores to custom platforms and mobile apps.",
+    "p2": "Strategy, UI/UX design and modern engineering sit under one roof, so your brand, your users and your technology move in the same direction, with one team accountable from kickoff to launch.",
+    "image_alt": "The Black Frame team designing and developing digital products",
+    "stat_projects_label": "Live projects in our portfolio",
+    "stat_markets_value": "KSA · EG",
+    "stat_markets_label": "Markets we build for",
+    "stat_lang_value": "AR / EN",
+    "stat_lang_label": "Bilingual by default",
+    "vision_title": "Our vision",
+    "vision_desc": "To be the region's most trusted partner for building digital products.",
+    "mission_title": "Our mission",
+    "mission_desc": "To help businesses grow through websites and applications that are fast, bilingual, beautifully designed and engineered to last."
+  },
+  "why": {
+    "eyebrow": "Why Black Frame",
+    "title": "Built to perform. Designed to be remembered.",
+    "subtitle": "Thoughtful design meets solid engineering, so what we launch looks great and keeps working as you grow.",
+    "items": [
+      {
+        "id": "bilingual",
+        "title": "Bilingual by design",
+        "description": "Arabic and English, RTL and LTR, planned from day one instead of bolted on later."
+      },
+      {
+        "id": "performance",
+        "title": "Performance-first engineering",
+        "description": "Modern frameworks like Next.js and React, tuned for speed, SEO and every screen size."
+      },
+      {
+        "id": "team",
+        "title": "Design & development, one team",
+        "description": "Strategy, UI/UX, engineering and launch with a single point of contact and no hand-off gaps."
+      },
+      {
+        "id": "partner",
+        "title": "A partner after launch",
+        "description": "We stay on to host, maintain and improve what we build as your business grows."
+      }
+    ],
+    "terminal_done": "Deployed. your-brand.com is live"
+  },
+  "process": {
+    "eyebrow": "How we work",
+    "title": "From idea to launch in four clear steps",
+    "subtitle": "A transparent process with regular check-ins, so you always know where your project stands.",
+    "step": "Step",
+    "steps": [
+      {
+        "title": "Discover & plan",
+        "description": "We learn your business, users and goals, then define the scope, sitemap and timeline.",
+        "output": "Scope & roadmap"
+      },
+      {
+        "title": "Design & prototype",
+        "description": "Wireframes and polished UI in Arabic and English, refined with your feedback before development starts.",
+        "output": "UI design & prototype"
+      },
+      {
+        "title": "Develop & test",
+        "description": "We build with modern frameworks, test across devices and browsers, and optimise for speed and SEO.",
+        "output": "Production-ready build"
+      },
+      {
+        "title": "Launch & grow",
+        "description": "Deployment, analytics and handover, followed by ongoing support and improvements.",
+        "output": "Launch & support"
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Let's talk",
+    "title": "Have a website or app in mind?",
+    "subtitle": "Tell us what you're planning. We'll reply within 24 hours with initial feedback and clear next steps.",
+    "btn_start": "Start your project",
+    "btn_whatsapp": "Chat on WhatsApp"
+  },
+  "contact": {
+    "eyebrow": "Get in touch",
+    "title": "Let's build together",
+    "subtitle": "Share a few details about your project and we'll get back to you within 24 hours.",
+    "email_label": "Email",
+    "phone_label": "Phone & WhatsApp",
+    "location_label": "Based in",
+    "location": "Cairo, Egypt",
+    "location_note": "Working with clients in Saudi Arabia, Egypt and beyond",
+    "promise_title": "Our commitment",
+    "promise_text": "Every brief is treated confidentially (NDA on request) and receives initial feedback within 24 hours.",
+    "form_title": "Tell us about your project",
+    "name_label": "Full name",
+    "name_placeholder": "Your name",
+    "email_field_label": "Email",
+    "email_placeholder": "you@company.com",
+    "phone_field_label": "Phone",
+    "phone_placeholder": "+966 … / +20 …",
+    "optional": "optional",
+    "type_label": "What do you need?",
+    "types": {
+      "website": "Website",
+      "ecommerce": "Online store",
+      "webapp": "Web app / platform",
+      "mobile": "Mobile app",
+      "uiux": "UI/UX design",
+      "other": "Something else"
+    },
+    "details_label": "Project details",
+    "details_placeholder": "Goals, key features, timeline, links to sites you like…",
+    "errors": {
+      "name": "Please enter your name.",
+      "email": "Please enter a valid email address.",
+      "details": "Please tell us a little about your project.",
+      "too_long": "That message is a bit long. Please shorten it and try again.",
+      "server": "Something went wrong on our side. Please try again or email us directly.",
+      "network": "We couldn't reach the server. Please check your connection or email us directly."
+    },
+    "submit": "Send inquiry",
+    "submitting": "Sending…",
+    "success_title": "Thank you! We've received your brief.",
+    "success_text": "A member of our team will contact you within 24 hours.",
+    "success_again": "Send another inquiry"
+  },
+  "footer": {
+    "big_cta": "Have a project? Let's talk.",
+    "tagline": "Websites, online stores, web platforms and mobile apps, designed and engineered by Black Frame.",
+    "explore": "Explore",
+    "services": "Services",
+    "contact": "Contact",
+    "rights": "Black Frame. All rights reserved.",
+    "back_to_top": "Back to top"
+  }
+}

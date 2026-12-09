@@ -1,0 +1,131 @@
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import type { Dictionary } from '@/i18n/dictionaries';
+import { siteConfig, whatsappLink, type Locale } from '@/config/site';
+import { Logo } from '@/components/ui/Logo';
+
+interface FooterProps {
+  lang: Locale;
+  dict: Dictionary['footer'];
+  nav: Dictionary['navbar'];
+  services: Dictionary['services']['items'];
+}
+
+const SECTIONS = ['services', 'work', 'about', 'process', 'contact'] as const;
+
+const SOCIAL_LABELS: Record<keyof typeof siteConfig.social, string> = {
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+  x: 'X',
+  behance: 'Behance',
+};
+
+export function Footer({ lang, dict, nav, services }: FooterProps) {
+  const socials = (Object.keys(siteConfig.social) as Array<keyof typeof siteConfig.social>).filter(
+    (key) => siteConfig.social[key]
+  );
+  const wa = whatsappLink();
+
+  return (
+    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-black">
+      <div aria-hidden="true" className="absolute -top-40 start-1/2 h-80 w-[700px] -translate-x-1/2 rounded-full bg-amber-500/[0.06] blur-[120px] rtl:translate-x-1/2" />
+
+      <div className="container-x relative">
+        {/* Big closing call to action */}
+        <a
+          href="#contact"
+          className="group flex flex-wrap items-center justify-between gap-6 border-b border-white/[0.08] py-14 sm:py-20"
+        >
+          <span className="font-display text-4xl font-bold tracking-tight text-white transition-colors group-hover:text-brand-accent sm:text-6xl lg:text-7xl">
+            {dict.big_cta}
+          </span>
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-white/15 text-white transition-all duration-500 group-hover:rotate-45 group-hover:border-brand-accent group-hover:bg-brand-accent group-hover:text-black sm:h-20 sm:w-20">
+            <ArrowUpRight className="h-7 w-7 rtl:-scale-x-100" />
+          </span>
+        </a>
+
+        <div className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <Logo lang={lang} imageClassName="h-16 w-auto" />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-zinc-400">{dict.tagline}</p>
+            {socials.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {socials.map((key) => (
+                  <li key={key}>
+                    <a
+                      href={siteConfig.social[key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="chip transition-colors hover:border-white/30 hover:text-white"
+                    >
+                      {SOCIAL_LABELS[key]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <FooterColumn title={dict.explore} className="lg:col-span-2">
+            {SECTIONS.map((id) => (
+              <li key={id}>
+                <a href={`#${id}`} className="text-zinc-400 transition-colors hover:text-white">
+                  {nav[id]}
+                </a>
+              </li>
+            ))}
+          </FooterColumn>
+
+          <FooterColumn title={dict.services} className="lg:col-span-3">
+            {services.map((s) => (
+              <li key={s.id}>
+                <a href="#services" className="text-zinc-400 transition-colors hover:text-white">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </FooterColumn>
+
+          <FooterColumn title={dict.contact} className="lg:col-span-3">
+            <li>
+              <a href={`mailto:${siteConfig.email}`} dir="ltr" className="text-zinc-400 transition-colors hover:text-white">
+                {siteConfig.email}
+              </a>
+            </li>
+            <li>
+              <a href={siteConfig.phoneHref} dir="ltr" className="text-zinc-400 transition-colors hover:text-white">
+                {siteConfig.phoneDisplay}
+              </a>
+            </li>
+            {wa && (
+              <li>
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="text-zinc-400 transition-colors hover:text-white">
+                  WhatsApp
+                </a>
+              </li>
+            )}
+          </FooterColumn>
+        </div>
+
+        {/* Extra end/bottom space keeps the floating WhatsApp button clear of these links. */}
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pb-24 pt-8 text-xs text-zinc-500 sm:flex-row sm:pb-8 sm:pe-24">
+          <p>
+            &copy; {new Date().getFullYear()} {dict.rights}
+          </p>
+          <a href="#top" className="inline-flex items-center gap-2 transition-colors hover:text-white">
+            {dict.back_to_top}
+            <ArrowUp className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function FooterColumn({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={className}>
+      <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{title}</h3>
+      <ul className="mt-5 space-y-3 text-sm">{children}</ul>
+    </div>
+  );
+}
