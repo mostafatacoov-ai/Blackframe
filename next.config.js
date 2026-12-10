@@ -45,6 +45,8 @@ const nextConfig = {
   experimental: {
     // One "page not found" for addresses outside every layout (src/app/global-not-found.tsx).
     globalNotFound: true,
+    // Hostinger's build sandbox blocks loopback TCP sockets for Turbopack child processes.
+    turbopackPluginRuntimeStrategy: 'workerThreads',
     serverActions: {
       // The CDN in front of the app may forward a different host name than the one in the address bar.
       allowedOrigins: ['blackframe.group', 'www.blackframe.group'],
