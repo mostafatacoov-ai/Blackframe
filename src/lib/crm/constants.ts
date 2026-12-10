@@ -22,10 +22,73 @@ export const isCurrency = (v: unknown): v is Currency => (CURRENCIES as readonly
 /* ---------------------------------------------------------------- People */
 
 export const USER_ROLES = define([
-  { value: 'owner', label: 'Owner', tone: 'accent' },
-  { value: 'staff', label: 'Team member', tone: 'neutral' },
+  { value: 'owner', label: 'Admin', tone: 'accent' },
+  { value: 'manager', label: 'Manager', tone: 'violet' },
+  { value: 'hr', label: 'HR', tone: 'info' },
+  { value: 'sales', label: 'Sales', tone: 'success' },
+  { value: 'finance', label: 'Finance', tone: 'warning' },
+  { value: 'staff', label: 'Employee', tone: 'neutral' },
 ]);
-export type UserRole = 'owner' | 'staff';
+export type UserRole = 'owner' | 'manager' | 'hr' | 'sales' | 'finance' | 'staff';
+
+/* ---------------------------------------------------------------- HR */
+
+export const DEPARTMENTS = define([
+  { value: 'management', label: 'Management', tone: 'accent' },
+  { value: 'engineering', label: 'Engineering', tone: 'info' },
+  { value: 'design', label: 'Design', tone: 'violet' },
+  { value: 'printing', label: '3D Printing', tone: 'accent' },
+  { value: 'sales', label: 'Sales & Marketing', tone: 'success' },
+  { value: 'operations', label: 'Operations', tone: 'neutral' },
+  { value: 'finance', label: 'Finance', tone: 'warning' },
+  { value: 'hr', label: 'HR', tone: 'info' },
+  { value: 'other', label: 'Other', tone: 'neutral' },
+]);
+export type Department = 'management' | 'engineering' | 'design' | 'printing' | 'sales' | 'operations' | 'finance' | 'hr' | 'other';
+
+export const EMPLOYMENT_TYPES = define([
+  { value: 'full_time', label: 'Full-time', tone: 'info' },
+  { value: 'part_time', label: 'Part-time', tone: 'violet' },
+  { value: 'freelance', label: 'Freelance', tone: 'accent' },
+  { value: 'intern', label: 'Intern', tone: 'neutral' },
+]);
+export type EmploymentType = 'full_time' | 'part_time' | 'freelance' | 'intern';
+
+export const EMPLOYEE_STATUSES = define([
+  { value: 'active', label: 'Active', tone: 'success' },
+  { value: 'probation', label: 'Probation', tone: 'info' },
+  { value: 'on_leave', label: 'On leave', tone: 'warning' },
+  { value: 'resigned', label: 'Resigned', tone: 'neutral' },
+  { value: 'terminated', label: 'Terminated', tone: 'danger' },
+]);
+export type EmployeeStatus = 'active' | 'probation' | 'on_leave' | 'resigned' | 'terminated';
+
+export const ATTENDANCE_STATUSES = define([
+  { value: 'present', label: 'Present', tone: 'success' },
+  { value: 'remote', label: 'Remote', tone: 'info' },
+  { value: 'late', label: 'Late', tone: 'warning' },
+  { value: 'half_day', label: 'Half day', tone: 'violet' },
+  { value: 'on_leave', label: 'On leave', tone: 'accent' },
+  { value: 'absent', label: 'Absent', tone: 'danger' },
+]);
+export type AttendanceStatus = 'present' | 'remote' | 'late' | 'half_day' | 'on_leave' | 'absent';
+
+export const LEAVE_KINDS = define([
+  { value: 'annual', label: 'Annual leave', tone: 'info' },
+  { value: 'sick', label: 'Sick leave', tone: 'warning' },
+  { value: 'casual', label: 'Casual leave', tone: 'violet' },
+  { value: 'unpaid', label: 'Unpaid leave', tone: 'neutral' },
+  { value: 'other', label: 'Other', tone: 'neutral' },
+]);
+export type LeaveKind = 'annual' | 'sick' | 'casual' | 'unpaid' | 'other';
+
+export const LEAVE_STATUSES = define([
+  { value: 'pending', label: 'Pending', tone: 'warning' },
+  { value: 'approved', label: 'Approved', tone: 'success' },
+  { value: 'rejected', label: 'Rejected', tone: 'danger' },
+  { value: 'cancelled', label: 'Cancelled', tone: 'neutral' },
+]);
+export type LeaveStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 /* ---------------------------------------------------------------- Services (shared by requests and projects) */
 
@@ -202,3 +265,4 @@ export const isOneOf = <V extends string>(options: Option<V>[], value: unknown):
 /** Human reference shown to staff and in WhatsApp alerts, for example R-0042. */
 export const requestRef = (id: number) => `R-${String(id).padStart(4, '0')}`;
 export const projectRef = (id: number) => `P-${String(id).padStart(4, '0')}`;
+export const employeeRef = (id: number) => `E-${String(id).padStart(4, '0')}`;

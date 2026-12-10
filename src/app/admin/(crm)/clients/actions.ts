@@ -6,7 +6,7 @@ import { failure, type ActionState } from '@/lib/crm/action-state';
 import { CLIENT_STATUSES, REQUEST_SOURCES, labelOf } from '@/lib/crm/constants';
 import { runAction } from '@/server/action';
 import { deleteActivities, logActivity } from '@/server/activities';
-import { requireOwner, requireUser } from '@/server/auth/session';
+import { requireOwner, requirePermission } from '@/server/auth/session';
 import {
   clientDependants,
   describeCounts,
@@ -80,7 +80,7 @@ async function duplicateWarning(
 
 export async function createClient(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireUser();
+    const user = await requirePermission('clients');
     const f = readForm(formData);
     const values = readClient(f);
     if (f.invalid) return f.error();
@@ -100,7 +100,7 @@ export async function createClient(_: ActionState | null, formData: FormData): P
 
 export async function saveClient(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireUser();
+    const user = await requirePermission('clients');
     const f = readForm(formData);
     const id = f.id('id', 'Client', { required: true });
     const stored = id ? await getClient(id) : null;

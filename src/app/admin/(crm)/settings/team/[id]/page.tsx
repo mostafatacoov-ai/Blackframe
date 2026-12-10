@@ -1,37 +1,47 @@
 import type { Metadata } from 'next';
 import Link from '@/components/admin/Link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ActionButton, ActionForm, SubmitButton } from '@/components/admin/form';
 import { MemberFields } from '@/components/admin/settings/MemberFields';
 import { PasswordForm } from '@/components/admin/settings/PasswordForm';
 import { Badge, PageHeader, Panel } from '@/components/admin/ui';
+import { hasPermission } from '@/lib/crm/permissions';
 import { MIN_PASSWORD_LENGTH } from '@/server/auth/password';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { getMember, type TeamMember } from '@/server/users';
 import { resetPassword, setActive, updateMember } from '../actions';
 
-export const metadata: Metadata = { title: 'Team' };
+export const metadata: Metadata = { title: 'Users & rules' };
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
-  const owner = await requireOwner();
+  const actor = await requirePermission('settings');
   const id = parseId((await params).id);
   const member = id && (await getMember(id));
   if (!member) notFound();
-  const isSelf = member.id === owner.id;
+  if (member.role === 'owner' && actor.role !== 'owner') redirect('/admin/settings/team?denied=1');
+  const isSelf = member.id === actor.id;
 
   return (
     <>
       <PageHeader
-        back={{ href: '/admin/settings/team', label: 'Team' }}
+        back={{ href: '/admin/settings/team', label: 'Users & rules' }}
         title={member.name}
-        badges={member.is_active !== 1 && <Badge>Deactivated</Badge>}
+        badges={member.is_active !== 1 && <Badge tone="danger">Deactivated</Badge>}
+        actions={
+          member.employee_id &&
+          hasPermission(actor, 'hr') && (
+            <Link href={`/admin/hr/${member.employee_id}`} className="crm-btn-secondary">
+              View HR profile
+            </Link>
+          )
+        }
       />
       <div className="max-w-3xl space-y-5">
-        <Panel title="Details">
-          <ActionForm action={updateMember} label="Details">
+        <Panel title="Account & access rules">
+          <ActionForm action={updateMember} label="Account & access rules">
             <input type="hidden" name="id" value={member.id} />
-            <MemberFields member={member} />
+            <MemberFields member={member} canAssignAdmin={actor.role === 'owner'} />
             <div className="mt-6 flex justify-end gap-2">
               <Link href="/admin/settings/team" className="crm-btn-ghost">
                 Cancel

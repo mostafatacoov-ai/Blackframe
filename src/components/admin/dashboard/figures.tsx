@@ -28,28 +28,51 @@ function MoneyTile({ totals, ...tile }: { totals: MoneyByCurrency; label: string
 }
 
 export function Tiles({ data, now }: { data: Dashboard; now: Date }) {
-  const { newRequests, projects, money } = data;
+  const { newRequests, projects, money, hr, areas } = data;
   const late = money !== null && moneyEntries(money.overdue).length > 0;
+  const visibleAreas = (['web', 'printing'] as const).filter((area) => areas[area]);
   return (
     <section aria-label="Figures" className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {(['web', 'printing'] as const).map((area) => (
-          <Fragment key={area}>
-            <Stat
-              label={`${AREAS[area].requests}, last 7 days`}
-              value={newRequests[area].recent}
-              hint={`${newRequests[area].earlier} in the 7 days before`}
-              href={`/admin/${area}/requests?status=all`}
-            />
-            <Stat
-              label={`Open ${AREAS[area].projects.toLowerCase()}`}
-              value={projects[area].total}
-              hint={projects[area].onHold ? `${projects[area].onHold} of them on hold` : 'None on hold'}
-              href={`/admin/${area}/projects`}
-            />
-          </Fragment>
-        ))}
-      </div>
+      {visibleAreas.length > 0 && newRequests && projects && (
+        <div className={`grid grid-cols-2 gap-3 ${visibleAreas.length === 2 ? 'lg:grid-cols-4' : 'lg:grid-cols-2'}`}>
+          {visibleAreas.map((area) => (
+            <Fragment key={area}>
+              <Stat
+                label={`${AREAS[area].requests}, last 7 days`}
+                value={newRequests[area].recent}
+                hint={`${newRequests[area].earlier} in the 7 days before`}
+                href={`/admin/${area}/requests?status=all`}
+              />
+              <Stat
+                label={`Open ${AREAS[area].projects.toLowerCase()}`}
+                value={projects[area].total}
+                hint={projects[area].onHold ? `${projects[area].onHold} of them on hold` : 'None on hold'}
+                href={`/admin/${area}/projects`}
+              />
+            </Fragment>
+          ))}
+        </div>
+      )}
+      {hr && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Active employees" value={hr.activeEmployees} hint={`${hr.totalEmployees} total profiles`} href="/admin/hr" />
+          <Stat
+            label="Present today"
+            value={hr.presentToday}
+            hint={hr.loggedToday ? `${hr.loggedToday} logged today` : 'No attendance logged today'}
+            href="/admin/hr/attendance"
+            tone={hr.presentToday > 0 ? 'success' : undefined}
+          />
+          <Stat
+            label="Pending leaves"
+            value={hr.pendingLeaves}
+            hint={hr.pendingLeaves ? 'Waiting for approval' : 'None waiting'}
+            href="/admin/hr/leaves?status=pending"
+            tone={hr.pendingLeaves > 0 ? 'warning' : undefined}
+          />
+          <Stat label="CRM users" value={hr.activeUsers} hint="Active sign-in accounts" href="/admin/settings/team" />
+        </div>
+      )}
       {money && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           <MoneyTile
@@ -141,6 +164,7 @@ function Bars({ rows, headings, caption }: { rows: BarRow[]; headings: [label: s
 const percent = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
 
 export function Pipeline({ area, data }: { area: Area; data: Dashboard }) {
+  if (!data.pipeline || !data.closed) return null;
   const pipeline = data.pipeline[area];
   const closed = data.closed[area];
   const path = `/admin/${area}/requests`;

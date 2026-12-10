@@ -6,10 +6,13 @@ import { describeDue } from '@/components/admin/tasks/due';
 import { Badge, EmptyState, PageHeader, Panel, StatusBadge, withQuery } from '@/components/admin/ui';
 import {
   CLIENT_STATUSES,
+  DEPARTMENTS,
+  EMPLOYEE_STATUSES,
   INVOICE_STATUSES,
   REQUEST_STATUSES,
   SERVICE_TYPES,
   TASK_STATUSES,
+  employeeRef,
   labelOf,
   projectRef,
   requestRef,
@@ -17,6 +20,7 @@ import {
 import { AREAS, areaOf, projectHref, requestHref, statusesIn, type Area } from '@/lib/crm/areas';
 import { formatDate, formatRelative } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
+import { hasPermission, type Permissions } from '@/lib/crm/permissions';
 import { requireUser } from '@/server/auth/session';
 import { MIN_SEARCH_LENGTH, searchEverything } from '@/server/search';
 
@@ -28,40 +32,50 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const user = await requireUser();
   const { q: raw } = await searchParams;
   const q = typeof raw === 'string' ? raw.trim().slice(0, 100) : '';
-  const isOwner = user.role === 'owner';
+  const canFinance = hasPermission(user, 'finance');
 
   return (
     <>
       <PageHeader title="Search" />
       <div className="max-w-4xl">
         <div className="mb-5">
-          <ListSearch path={PATH} q={q} placeholder="Name, phone, email, R-0042 or P-0012" clearHref={q && PATH} />
+          <ListSearch path={PATH} q={q} placeholder="Name, phone, email, R-0042, P-0012 or E-0001" clearHref={q && PATH} />
         </div>
         {Array.from(q).length < MIN_SEARCH_LENGTH ? (
           <p className="text-sm text-zinc-400">
-            Type at least {MIN_SEARCH_LENGTH} characters to search requests, clients, projects{isOwner ? ', tasks and invoices' : ' and tasks'}.
+            Type at least {MIN_SEARCH_LENGTH} characters to search across the CRM sections you have access to.
           </p>
         ) : (
-          <Results q={q} userId={user.id} isOwner={isOwner} />
+          <Results q={q} userId={user.id} permissions={user.permissions} canFinance={canFinance} />
         )}
       </div>
     </>
   );
 }
 
-async function Results({ q, userId, isOwner }: { q: string; userId: number; isOwner: boolean }) {
-  const { requests, clients, projects, tasks, invoices } = await searchEverything(q, { userId, money: isOwner });
+async function Results({
+  q,
+  userId,
+  permissions,
+  canFinance,
+}: {
+  q: string;
+  userId: number;
+  permissions: Permissions;
+  canFinance: boolean;
+}) {
+  const { requests, clients, projects, tasks, invoices, employees } = await searchEverything(q, { userId, permissions });
   const now = new Date();
   const requestTotal = requests.totals.web + requests.totals.printing;
   const projectTotal = projects.totals.web + projects.totals.printing;
   const taskTotal = tasks.open + tasks.done;
 
-  if (!requestTotal && !clients.total && !projectTotal && !taskTotal && !invoices?.total) {
+  if (!requestTotal && !clients.total && !projectTotal && !taskTotal && !invoices?.total && !employees?.total) {
     return (
       <div className="crm-panel">
         <EmptyState title="Nothing found">
           Try part of a name, the last digits of a phone number, or a reference such as R-0042 or P-0012.
-          {isOwner && ' Invoice numbers work too.'}
+          {canFinance && ' Invoice numbers work too.'}
         </EmptyState>
       </div>
     );
@@ -162,6 +176,24 @@ async function Results({ q, userId, isOwner }: { q: string; userId: number; isOw
               title={i.number}
               details={[i.client_name, formatDate(i.issue_date), formatMoney(toCents(i.total), i.currency)]}
               badges={<StatusBadge options={INVOICE_STATUSES} value={i.status} />}
+            />
+          ))}
+        </Group>
+      )}
+
+      {employees && (
+        <Group
+          title="Employees"
+          total={employees.total}
+          links={[{ href: withQuery('/admin/hr', { q: employees.q }), label: 'See all' }]}
+        >
+          {employees.rows.map((e) => (
+            <Result
+              key={e.id}
+              href={`/admin/hr/${e.id}`}
+              title={e.name}
+              details={[employeeRef(e.id), e.job_title, labelOf(DEPARTMENTS, e.department), e.phone]}
+              badges={<StatusBadge options={EMPLOYEE_STATUSES} value={e.status} />}
             />
           ))}
         </Group>

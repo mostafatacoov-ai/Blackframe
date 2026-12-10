@@ -5,7 +5,7 @@ import { InvoiceEditor } from '@/components/admin/finance/InvoiceEditor';
 import { trimDecimal } from '@/components/admin/finance/invoice-figures';
 import { Notice, PageHeader } from '@/components/admin/ui';
 import { toCents } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { getInvoice, invoiceItems } from '@/server/invoices';
 import { clientChoices, projectChoices } from '@/server/lookups';
@@ -14,7 +14,7 @@ import { getBusinessSettings } from '@/server/settings';
 export const metadata: Metadata = { title: 'Edit invoice' };
 
 export default async function EditInvoicePage({ params }: { params: Promise<{ id: string }> }) {
-  await requireOwner();
+  await requirePermission('finance');
   const id = parseId((await params).id);
   const invoice = id ? await getInvoice(id) : null;
   if (!invoice) notFound();

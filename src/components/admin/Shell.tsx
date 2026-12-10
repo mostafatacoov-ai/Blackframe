@@ -7,10 +7,13 @@ import { usePathname } from 'next/navigation';
 import {
   Banknote,
   Box,
+  CalendarCheck,
+  CalendarClock,
   ChartLine,
   ExternalLink,
   FileText,
   FolderKanban,
+  IdCard,
   Inbox,
   LayoutDashboard,
   ListChecks,
@@ -20,68 +23,82 @@ import {
   Receipt,
   Search,
   Settings,
+  ShieldCheck,
   Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import { logout } from '@/app/admin/(auth)/actions';
 import { AREAS, type Area } from '@/lib/crm/areas';
-import type { UserRole } from '@/lib/crm/constants';
+import { USER_ROLES, labelOf, type UserRole } from '@/lib/crm/constants';
+import { hasPermission, type PermissionKey, type Permissions } from '@/lib/crm/permissions';
 import { cn } from '@/lib/cn';
 
 interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  ownerOnly?: boolean;
-  /** Shows how many new requests this area has. */
-  counts?: Area;
+  perm?: PermissionKey;
+  /** Shows a live counter badge on the nav item. */
+  counts?: Area | 'leaves';
 }
 
 const NAV: { title?: string; items: NavItem[] }[] = [
   {
     items: [
       { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/admin/clients', label: 'Clients', icon: Users },
-      { href: '/admin/tasks', label: 'Tasks', icon: ListChecks },
+      { href: '/admin/clients', label: 'Clients', icon: Users, perm: 'clients' },
+      { href: '/admin/tasks', label: 'Tasks', icon: ListChecks, perm: 'tasks' },
     ],
   },
   {
     title: AREAS.web.label,
     items: [
-      { href: '/admin/web/requests', label: AREAS.web.requests, icon: Inbox, counts: 'web' },
-      { href: '/admin/web/projects', label: AREAS.web.projects, icon: FolderKanban },
+      { href: '/admin/web/requests', label: AREAS.web.requests, icon: Inbox, perm: 'web', counts: 'web' },
+      { href: '/admin/web/projects', label: AREAS.web.projects, icon: FolderKanban, perm: 'web' },
     ],
   },
   {
     title: AREAS.printing.label,
     items: [
-      { href: '/admin/printing/requests', label: AREAS.printing.requests, icon: Inbox, counts: 'printing' },
-      { href: '/admin/printing/projects', label: AREAS.printing.projects, icon: Box },
+      { href: '/admin/printing/requests', label: AREAS.printing.requests, icon: Inbox, perm: 'printing', counts: 'printing' },
+      { href: '/admin/printing/projects', label: AREAS.printing.projects, icon: Box, perm: 'printing' },
+    ],
+  },
+  {
+    title: 'HR & Team',
+    items: [
+      { href: '/admin/hr', label: 'Employees', icon: IdCard, perm: 'hr' },
+      { href: '/admin/hr/attendance', label: 'Attendance', icon: CalendarCheck, perm: 'hr' },
+      { href: '/admin/hr/leaves', label: 'Leaves', icon: CalendarClock, perm: 'hr', counts: 'leaves' },
+      { href: '/admin/settings/team', label: 'Users & rules', icon: ShieldCheck, perm: 'settings' },
     ],
   },
   {
     title: 'Finance',
     items: [
-      { href: '/admin/finance', label: 'Overview', icon: ChartLine, ownerOnly: true },
-      { href: '/admin/finance/invoices', label: 'Invoices', icon: FileText, ownerOnly: true },
-      { href: '/admin/finance/payments', label: 'Payments', icon: Banknote, ownerOnly: true },
-      { href: '/admin/finance/expenses', label: 'Expenses', icon: Receipt, ownerOnly: true },
+      { href: '/admin/finance', label: 'Overview', icon: ChartLine, perm: 'finance' },
+      { href: '/admin/finance/invoices', label: 'Invoices', icon: FileText, perm: 'finance' },
+      { href: '/admin/finance/payments', label: 'Payments', icon: Banknote, perm: 'finance' },
+      { href: '/admin/finance/expenses', label: 'Expenses', icon: Receipt, perm: 'finance' },
     ],
   },
   { items: [{ href: '/admin/settings', label: 'Settings', icon: Settings }] },
 ];
 
-const CREATE: { href: string; label: string; ownerOnly?: boolean }[] = [
-  { href: '/admin/web/requests/new', label: AREAS.web.request },
-  { href: '/admin/web/projects/new', label: AREAS.web.project },
-  { href: '/admin/printing/requests/new', label: AREAS.printing.request },
-  { href: '/admin/printing/projects/new', label: AREAS.printing.project },
-  { href: '/admin/clients/new', label: 'Client' },
-  { href: '/admin/tasks/new', label: 'Task' },
-  { href: '/admin/finance/invoices/new', label: 'Invoice', ownerOnly: true },
-  { href: '/admin/finance/payments/new', label: 'Payment', ownerOnly: true },
-  { href: '/admin/finance/expenses/new', label: 'Expense', ownerOnly: true },
+const CREATE: { href: string; label: string; perm?: PermissionKey }[] = [
+  { href: '/admin/web/requests/new', label: AREAS.web.request, perm: 'web' },
+  { href: '/admin/web/projects/new', label: AREAS.web.project, perm: 'web' },
+  { href: '/admin/printing/requests/new', label: AREAS.printing.request, perm: 'printing' },
+  { href: '/admin/printing/projects/new', label: AREAS.printing.project, perm: 'printing' },
+  { href: '/admin/clients/new', label: 'Client', perm: 'clients' },
+  { href: '/admin/tasks/new', label: 'Task', perm: 'tasks' },
+  { href: '/admin/hr/new', label: 'Employee', perm: 'hr' },
+  { href: '/admin/hr/leaves/new', label: 'Leave request', perm: 'hr' },
+  { href: '/admin/settings/team/new', label: 'User & rules', perm: 'settings' },
+  { href: '/admin/finance/invoices/new', label: 'Invoice', perm: 'finance' },
+  { href: '/admin/finance/payments/new', label: 'Payment', perm: 'finance' },
+  { href: '/admin/finance/expenses/new', label: 'Expense', perm: 'finance' },
 ];
 
 const ALL_HREFS = NAV.flatMap((g) => g.items.map((i) => i.href));
@@ -93,24 +110,31 @@ const activeHref = (pathname: string) =>
   )[0];
 
 interface ShellProps {
-  user: { name: string; email: string; role: UserRole };
+  user: { name: string; email: string; role: UserRole; permissions: Permissions };
   newRequests: Record<Area, number>;
+  pendingLeaves?: number;
   children: ReactNode;
 }
 
-export function Shell({ user, newRequests, children }: ShellProps) {
+export function Shell({ user, newRequests, pendingLeaves = 0, children }: ShellProps) {
   const pathname = usePathname();
   const current = activeHref(pathname);
-  const isOwner = user.role === 'owner';
   const drawer = useRef<HTMLDialogElement>(null);
+
+  const allowed = (perm?: PermissionKey) => !perm || hasPermission(user, perm);
 
   // Close the mobile menu after moving to another page.
   useEffect(() => drawer.current?.close(), [pathname]);
 
+  const badgeCount = (kind?: Area | 'leaves') => {
+    if (!kind) return 0;
+    return kind === 'leaves' ? pendingLeaves : newRequests[kind];
+  };
+
   const navigation = (
     <nav aria-label="CRM" className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
       {NAV.map((group, i) => {
-        const items = group.items.filter((item) => isOwner || !item.ownerOnly);
+        const items = group.items.filter((item) => allowed(item.perm));
         if (!items.length) return null;
         return (
           <div key={group.title ?? i}>
@@ -118,7 +142,7 @@ export function Shell({ user, newRequests, children }: ShellProps) {
             <ul className="space-y-0.5">
               {items.map(({ href, label, icon: Icon, counts }) => {
                 const active = href === current;
-                const fresh = counts ? newRequests[counts] : 0;
+                const fresh = badgeCount(counts);
                 return (
                   <li key={href}>
                     <Link
@@ -134,7 +158,7 @@ export function Shell({ user, newRequests, children }: ShellProps) {
                       {fresh > 0 && (
                         <span className="rounded-md bg-amber-500 px-1.5 text-xs font-semibold tabular-nums leading-5 text-black">
                           {fresh}
-                          <span className="sr-only"> new</span>
+                          <span className="sr-only"> pending</span>
                         </span>
                       )}
                     </Link>
@@ -155,7 +179,9 @@ export function Shell({ user, newRequests, children }: ShellProps) {
           <p dir="auto" className="truncate text-start text-sm font-medium text-white">
             {user.name}
           </p>
-          <p className="truncate text-xs text-zinc-400">{user.email}</p>
+          <p className="truncate text-xs text-zinc-400">
+            {labelOf(USER_ROLES, user.role)} · {user.email}
+          </p>
         </div>
         <form action={logout}>
           <button type="submit" className="crm-btn-icon" aria-label="Sign out" title="Sign out">
@@ -172,6 +198,8 @@ export function Shell({ user, newRequests, children }: ShellProps) {
       <span className="font-display text-sm font-semibold text-white">Black Frame CRM</span>
     </Link>
   );
+
+  const createItems = CREATE.filter((c) => allowed(c.perm));
 
   return (
     <div className="lg:ps-60">
@@ -222,7 +250,7 @@ export function Shell({ user, newRequests, children }: ShellProps) {
             type="search"
             name="q"
             dir="auto"
-            aria-label="Search clients, requests, projects and invoices"
+            aria-label="Search CRM"
             placeholder="Search"
             className="crm-input ps-9"
           />
@@ -232,7 +260,7 @@ export function Shell({ user, newRequests, children }: ShellProps) {
             <ExternalLink aria-hidden className="h-4 w-4" />
             Website
           </a>
-          <CreateMenu items={CREATE.filter((c) => isOwner || !c.ownerOnly)} pathname={pathname} />
+          {createItems.length > 0 && <CreateMenu items={createItems} pathname={pathname} />}
         </div>
       </header>
 
@@ -275,7 +303,7 @@ function CreateMenu({ items, pathname }: { items: typeof CREATE; pathname: strin
         New
       </button>
       {open && (
-        <ul className="absolute end-0 top-full mt-2 w-44 rounded-xl border border-white/15 bg-[#1c1c22] p-1.5 shadow-2xl">
+        <ul className="absolute end-0 top-full mt-2 w-48 rounded-xl border border-white/15 bg-[#1c1c22] p-1.5 shadow-2xl">
           {items.map((item) => (
             <li key={item.href}>
               <Link

@@ -8,7 +8,7 @@ import { formatDate, today } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
 import { runAction } from '@/server/action';
 import { logActivity } from '@/server/activities';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { lockClient } from '@/server/clients';
 import { transaction, type Db } from '@/server/db';
 import { readForm } from '@/server/form';
@@ -42,7 +42,7 @@ async function logPayment(
 
 export async function recordPayment(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const forInvoice = f.raw('invoice_id') !== '';
     const invoiceId = f.id('invoice_id', 'Invoice', { required: forInvoice });
@@ -106,7 +106,7 @@ export async function recordPayment(_: ActionState | null, formData: FormData): 
 
 export async function deletePayment(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const id = f.id('id', 'Payment', { required: true });
 

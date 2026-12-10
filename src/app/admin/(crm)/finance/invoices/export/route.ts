@@ -2,13 +2,13 @@ import type { NextRequest } from 'next/server';
 import { INVOICE_STATUSES, labelOf } from '@/lib/crm/constants';
 import { today } from '@/lib/crm/dates';
 import { toDecimal } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { csvResponse } from '@/server/csv';
 import { balanceOf, invoiceFilter, listInvoices } from '@/server/invoices';
 
 /** Every invoice that matches the filters of the list the link was on. */
 export async function GET(request: NextRequest) {
-  await requireOwner();
+  await requirePermission('finance');
   const invoices = await listInvoices(invoiceFilter(Object.fromEntries(request.nextUrl.searchParams)));
 
   return csvResponse(

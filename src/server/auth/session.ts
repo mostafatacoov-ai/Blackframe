@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { UserRole } from '@/lib/crm/constants';
+import { hasPermission, resolvePermissions, type PermissionKey, type Permissions } from '@/lib/crm/permissions';
 import { KNOWN_COOKIE, PATH_HEADER, SESSION_COOKIE } from '@/lib/crm/session-cookie';
 import { seal, unseal } from '../crypto';
 import { db } from '../db';
@@ -26,6 +27,7 @@ export interface SessionUser {
   name: string;
   email: string;
   role: UserRole;
+  permissions: Permissions;
 }
 
 /** Sessions are stored under this hash, which can't be turned back into the cookie. */
@@ -89,8 +91,8 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
 
   const id = hashToken(token);
   const now = new Date();
-  const row = await db.row<SessionUser & { last_seen_at: Date }>(
-    `SELECT u.id, u.name, u.email, u.role, s.last_seen_at
+  const row = await db.row<Omit<SessionUser, 'permissions'> & { permissions: string | null; last_seen_at: Date }>(
+    `SELECT u.id, u.name, u.email, u.role, u.permissions, s.last_seen_at
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.id = ? AND s.expires_at > ? AND s.last_seen_at > ? AND u.is_active = 1`,
     [id, now, new Date(now.getTime() - IDLE_DAYS * DAY)]
@@ -100,11 +102,17 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   if (now.getTime() - row.last_seen_at.getTime() > 10 * 60_000) {
     await db.run('UPDATE sessions SET last_seen_at = ? WHERE id = ?', [now, id]);
   }
-  return { id: row.id, name: row.name, email: row.email, role: row.role };
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    permissions: resolvePermissions(row.role, row.permissions),
+  };
 });
 
 /**
- * Every CRM page, server action and route handler starts with one of these two.
+ * Every CRM page, server action and route handler starts with one of these guards.
  * The proxy's redirect is only a convenience and must not be relied on.
  */
 export async function requireUser(): Promise<SessionUser> {
@@ -117,9 +125,16 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-/** For finance, settings and team management. */
+/** Admins (role = 'owner') only: full control over all accounts, roles, and deletions. */
 export async function requireOwner(): Promise<SessionUser> {
   const user = await requireUser();
   if (user.role !== 'owner') redirect('/admin?denied=1');
+  return user;
+}
+
+/** Requires a specific module permission. Admins (role = 'owner') always pass. */
+export async function requirePermission(permission: PermissionKey): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!hasPermission(user, permission)) redirect('/admin?denied=1');
   return user;
 }

@@ -1,5 +1,5 @@
 import 'server-only';
-import type { Pool, RowDataPacket } from 'mysql2/promise';
+import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
 
 // The hosting plan has no shell, so the app creates and upgrades its own tables
 // the first time it talks to the database. Never edit a migration that has been
@@ -293,7 +293,104 @@ const migrations: { id: number; name: string; statements: string[] }[] = [
       ) ${TABLE}`,
     ],
   },
+  {
+    id: 2,
+    name: 'alert channels',
+    statements: [
+      // Alerts go out by WhatsApp and by email, each with its own tries. Earlier ones were all WhatsApp.
+      `ALTER TABLE notifications ADD COLUMN channel VARCHAR(16) NOT NULL DEFAULT 'whatsapp' AFTER request_id`,
+    ],
+  },
+  {
+    id: 3,
+    name: 'hr and permissions',
+    statements: [
+      // Per-user access rules stored as JSON; null inherits the role preset. Admins (role = 'owner') always have full access.
+      `ALTER TABLE users ADD COLUMN permissions TEXT NULL AFTER role`,
+
+      `CREATE TABLE IF NOT EXISTS employees (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        user_id INT UNSIGNED NULL,
+        name VARCHAR(160) NOT NULL,
+        email VARCHAR(190) NULL,
+        phone VARCHAR(40) NULL,
+        job_title VARCHAR(120) NULL,
+        department VARCHAR(80) NOT NULL DEFAULT 'engineering',
+        employment_type VARCHAR(20) NOT NULL DEFAULT 'full_time',
+        status VARCHAR(20) NOT NULL DEFAULT 'active',
+        hire_date DATE NULL,
+        end_date DATE NULL,
+        salary DECIMAL(14,2) NULL,
+        currency CHAR(3) NOT NULL DEFAULT 'EGP',
+        national_id VARCHAR(80) NULL,
+        address VARCHAR(500) NULL,
+        emergency_contact VARCHAR(200) NULL,
+        notes TEXT NULL,
+        created_by INT UNSIGNED NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_employees_user (user_id),
+        KEY ix_employees_status (status),
+        KEY ix_employees_department (department),
+        KEY ix_employees_name (name),
+        CONSTRAINT fk_employees_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
+        CONSTRAINT fk_employees_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+      ) ${TABLE}`,
+
+      `CREATE TABLE IF NOT EXISTS hr_attendance (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        employee_id INT UNSIGNED NOT NULL,
+        work_date DATE NOT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'present',
+        check_in VARCHAR(5) NULL,
+        check_out VARCHAR(5) NULL,
+        notes VARCHAR(500) NULL,
+        recorded_by INT UNSIGNED NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_attendance_emp_date (employee_id, work_date),
+        KEY ix_attendance_date (work_date),
+        CONSTRAINT fk_attendance_employee FOREIGN KEY (employee_id) REFERENCES employees (id) ON DELETE CASCADE,
+        CONSTRAINT fk_attendance_recorded_by FOREIGN KEY (recorded_by) REFERENCES users (id) ON DELETE SET NULL
+      ) ${TABLE}`,
+
+      `CREATE TABLE IF NOT EXISTS hr_leaves (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        employee_id INT UNSIGNED NOT NULL,
+        kind VARCHAR(20) NOT NULL DEFAULT 'annual',
+        start_date DATE NOT NULL,
+        end_date DATE NOT NULL,
+        days DECIMAL(5,1) NOT NULL DEFAULT 1.0,
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        reason TEXT NULL,
+        reviewed_by INT UNSIGNED NULL,
+        reviewed_at DATETIME NULL,
+        created_by INT UNSIGNED NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        KEY ix_leaves_employee (employee_id),
+        KEY ix_leaves_status_dates (status, start_date),
+        CONSTRAINT fk_leaves_employee FOREIGN KEY (employee_id) REFERENCES employees (id) ON DELETE CASCADE,
+        CONSTRAINT fk_leaves_reviewed_by FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
+        CONSTRAINT fk_leaves_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+      ) ${TABLE}`,
+    ],
+  },
 ];
+
+/**
+ * MySQL can't add a column "if not exists", so a migration that stopped before it was recorded finds its
+ * columns and keys there on the next run. Those errors mean the step is done.
+ */
+const ALREADY_DONE = new Set([1060 /* ER_DUP_FIELDNAME */, 1061 /* ER_DUP_KEYNAME */]);
+
+async function run(connection: PoolConnection, statement: string) {
+  try {
+    await connection.query(statement);
+  } catch (error) {
+    if (!ALREADY_DONE.has(Number((error as { errno?: unknown }).errno))) throw error;
+  }
+}
 
 const LOCK = 'blackframe_crm_migrate';
 
@@ -322,7 +419,7 @@ export async function migrate(pool: Pool): Promise<void> {
       const done = await applied();
       for (const migration of migrations) {
         if (done.has(migration.id)) continue;
-        for (const statement of migration.statements) await connection.query(statement);
+        for (const statement of migration.statements) await run(connection, statement);
         await connection.query('INSERT INTO schema_migrations (id, name) VALUES (?, ?)', [migration.id, migration.name]);
         console.log(`[crm] Database migration ${migration.id} (${migration.name}) applied`);
       }

@@ -65,7 +65,7 @@ const FLASH: Record<string, [ok: boolean, text: string]> = {
   deleted: [true, 'Deleted.'],
   converted: [true, 'Client and project created from the request.'],
   welcome: [true, 'Your account is ready.'],
-  denied: [false, 'Only an owner can open that page.'],
+  denied: [false, "You don't have permission to open that page."],
 };
 
 export function FlashMessage() {

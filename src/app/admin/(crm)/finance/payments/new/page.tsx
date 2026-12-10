@@ -4,7 +4,7 @@ import { ClientPaymentForm, InvoicePaymentForm } from '@/components/admin/financ
 import { Details, Notice, PageHeader, Panel } from '@/components/admin/ui';
 import { formatDate, today } from '@/lib/crm/dates';
 import { formatMoney, toCents, toDecimal } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { balanceOf, getInvoice, type Invoice } from '@/server/invoices';
 import { clientChoices, projectChoices } from '@/server/lookups';
@@ -18,7 +18,7 @@ export default async function NewPaymentPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const params = await searchParams;
 
   // An invoice that can't be found must not turn into a payment without one.

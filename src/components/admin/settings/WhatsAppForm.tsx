@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { saveWhatsApp } from '@/app/admin/(crm)/settings/whatsapp/actions';
 import { cn } from '@/lib/cn';
-import { ActionForm, Checkbox, Field, Input, Select, SubmitButton } from '../form';
+import { ActionForm, Field, Input, Select, SubmitButton } from '../form';
 import { Panel } from '../ui';
 import { MetaSteps } from './MetaSteps';
+import { SecretField } from './SecretField';
 
 type Provider = 'meta' | 'callmebot' | 'none';
 
@@ -160,37 +161,5 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
         </div>
       </ActionForm>
     </Panel>
-  );
-}
-
-function SecretField({
-  name,
-  label,
-  saved,
-  hint,
-  removeLabel,
-}: {
-  name: string;
-  label: string;
-  saved: boolean;
-  hint: ReactNode;
-  removeLabel: string;
-}) {
-  return (
-    <>
-      <Field name={name} label={label} hint={saved ? 'Saved. Leave empty to keep it.' : hint}>
-        <Input
-          name={name}
-          type="password"
-          dir="ltr"
-          // Keeps browsers and password managers from filling in the CRM password.
-          autoComplete="new-password"
-          data-1p-ignore
-          data-lpignore="true"
-          data-bwignore
-        />
-      </Field>
-      {saved && <Checkbox name={`${name}Remove`} label={removeLabel} className="mt-2.5" />}
-    </>
   );
 }

@@ -8,7 +8,7 @@ import { MONEY_AREAS } from '@/lib/crm/areas';
 import { CURRENCIES, INVOICE_STATUSES } from '@/lib/crm/constants';
 import { formatDate } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { balanceOf, invoiceCounts, invoiceFilter, listInvoices } from '@/server/invoices';
 
@@ -22,7 +22,7 @@ export default async function InvoicesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const params = await searchParams;
   const filter = invoiceFilter(params);
   const query = { status: filter.status ?? '', q: filter.q, area: filter.area ?? '', currency: filter.currency ?? '' };

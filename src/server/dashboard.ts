@@ -11,11 +11,13 @@ import {
 } from '@/lib/crm/constants';
 import { addDays, monthStart, startOfDay, today } from '@/lib/crm/dates';
 import { addTo, toCents, type MoneyByCurrency } from '@/lib/crm/money';
+import { hasPermission } from '@/lib/crm/permissions';
 import type { SessionUser } from './auth/session';
 import { db } from './db';
 import { cashFlow, financeSummary } from './finance';
-import type { NotificationRow } from './notifications';
-import { getWhatsAppSettings, isWhatsAppReady } from './settings';
+import { hrSummary } from './hr';
+import type { AlertChannel, NotificationRow } from './notifications';
+import { getEmailSettings, getWhatsAppSettings, isEmailReady, isWhatsAppReady } from './settings';
 import { listTasks, taskCounts, type Task } from './tasks';
 
 const DAY = 86_400_000;
@@ -121,34 +123,45 @@ async function myTasks(userId: number, now: Date, endOfToday: Date): Promise<Exc
   return { rows: tasks.filter((t) => t.due_at && t.due_at < endOfToday), total: groups.overdue + groups.today };
 }
 
-/* ---------------------------------------------------------------- WhatsApp alerts */
+/* ---------------------------------------------------------------- Alerts */
 
 export interface FailedAlert {
   request_id: number;
   name: string;
   type: ServiceType;
+  channel: AlertChannel;
 }
 
-/** Requests whose latest alert was given up on, or failed so often that something must be wrong. */
-const failedAlerts = (since: Date) =>
-  db.rows<FailedAlert>(
-    `SELECT n.request_id, r.name, r.type FROM notifications n JOIN requests r ON r.id = n.request_id
+/**
+ * Requests that nobody heard about: a channel's latest alert was given up on, or failed so often that something
+ * must be wrong, and no alert about them went out on any channel.
+ */
+async function failedAlerts(since: Date): Promise<FailedAlert[]> {
+  const rows = await db.rows<FailedAlert>(
+    `SELECT n.request_id, r.name, r.type, n.channel FROM notifications n JOIN requests r ON r.id = n.request_id
      WHERE (n.status = 'failed' OR (n.status = 'pending' AND n.attempts >= 3)) AND n.created_at >= ?
-       AND NOT EXISTS (SELECT 1 FROM notifications later WHERE later.request_id = n.request_id AND later.id > n.id)
+       AND NOT EXISTS (
+         SELECT 1 FROM notifications later WHERE later.request_id = n.request_id AND later.channel = n.channel AND later.id > n.id
+       )
+       AND NOT EXISTS (SELECT 1 FROM notifications ok WHERE ok.request_id = n.request_id AND ok.status = 'sent')
      ORDER BY n.id DESC`,
     [since]
   );
+  // Once per request, even when both channels failed.
+  const seen = new Set<number>();
+  return rows.filter((row) => !seen.has(row.request_id) && seen.add(row.request_id));
+}
 
 export type RecentAlert = Pick<NotificationRow, 'id' | 'request_id' | 'status' | 'last_error' | 'sent_at' | 'created_at'> & {
   name: string;
 };
 
-/** For the settings page. */
-export const recentAlerts = (limit: number) =>
+/** For the settings pages. */
+export const recentAlerts = (channel: AlertChannel, limit: number) =>
   db.rows<RecentAlert>(
     `SELECT n.id, n.request_id, n.status, n.last_error, n.sent_at, n.created_at, r.name
-     FROM notifications n JOIN requests r ON r.id = n.request_id ORDER BY n.id DESC LIMIT ?`,
-    [limit]
+     FROM notifications n JOIN requests r ON r.id = n.request_id WHERE n.channel = ? ORDER BY n.id DESC LIMIT ?`,
+    [channel, limit]
   );
 
 /* ---------------------------------------------------------------- Figures */
@@ -240,37 +253,51 @@ async function progress(): Promise<{ business: boolean; clients: boolean; reques
   return { business: row?.business === 1, clients: row?.clients === 1, requests: row?.requests === 1 };
 }
 
-/** Financial figures are only read from the database for owners: `money` is null for everyone else. */
+/** Financial & HR figures are only read from the database when the user has permission for them. */
 export async function getDashboard(user: SessionUser, now: Date) {
   const date = today(now);
   const endOfToday = startOfDay(addDays(date, 1));
   const reportStart = startOfDay(addDays(date, -REPORT_DAYS));
+  const canWeb = hasPermission(user, 'web');
+  const canPrinting = hasPermission(user, 'printing');
+  const canRequests = canWeb || canPrinting;
+  const canTasks = hasPermission(user, 'tasks');
+  const canFinance = hasPermission(user, 'finance');
+  const canHr = hasPermission(user, 'hr');
 
-  const [waiting, deadlines, due, tasks, whatsapp, failed, stages, requests, projects, closed, sources, done, figures] =
+  const emptyExcerpt = { rows: [], total: 0 };
+
+  const [waiting, deadlines, due, tasks, [whatsapp, email], failed, stages, requests, projects, closed, sources, done, figures, hr] =
     await Promise.all([
-      waitingRequests(),
-      dueProjects(date),
-      followUps(endOfToday),
-      myTasks(user.id, now, endOfToday),
-      getWhatsAppSettings(),
-      failedAlerts(new Date(now.getTime() - 7 * DAY)),
-      pipeline(),
-      newRequests(now),
-      openProjects(),
-      closedRequests(reportStart),
-      requestSources(reportStart),
+      canRequests ? waitingRequests() : emptyExcerpt,
+      canRequests ? dueProjects(date) : emptyExcerpt,
+      canRequests ? followUps(endOfToday) : emptyExcerpt,
+      canTasks ? myTasks(user.id, now, endOfToday) : emptyExcerpt,
+      Promise.all([getWhatsAppSettings(), getEmailSettings()]),
+      canRequests ? failedAlerts(new Date(now.getTime() - 7 * DAY)) : [],
+      canRequests ? pipeline() : null,
+      canRequests ? newRequests(now) : null,
+      canRequests ? openProjects() : null,
+      canRequests ? closedRequests(reportStart) : null,
+      canRequests ? requestSources(reportStart) : [],
       progress(),
-      user.role === 'owner' ? money(date) : null,
+      canFinance ? money(date) : null,
+      canHr ? hrSummary(date) : null,
     ]);
 
+  const filterArea = <T extends { type: ServiceType }>(ex: Excerpt<T>): Excerpt<T> => {
+    const filtered = ex.rows.filter((r) => (areaOf(r.type) === 'printing' ? canPrinting : canWeb));
+    return { rows: filtered, total: canWeb && canPrinting ? ex.total : filtered.length };
+  };
+
   return {
-    waiting,
-    deadlines,
-    followUps: due,
+    waiting: filterArea(waiting),
+    deadlines: filterArea(deadlines),
+    followUps: filterArea(due),
     tasks,
     // Only the yes or no: the settings hold credentials.
-    alertsReady: isWhatsAppReady(whatsapp),
-    failedAlerts: failed,
+    alertsReady: { whatsapp: isWhatsAppReady(whatsapp), email: isEmailReady(email) },
+    failedAlerts: failed.filter((a) => (areaOf(a.type) === 'printing' ? canPrinting : canWeb)),
     pipeline: stages,
     newRequests: requests,
     projects,
@@ -278,6 +305,8 @@ export async function getDashboard(user: SessionUser, now: Date) {
     sources: sources.map((s) => ({ source: s.source, count: Number(s.n) })),
     done,
     money: figures,
+    hr,
+    areas: { web: canWeb, printing: canPrinting },
   };
 }
 

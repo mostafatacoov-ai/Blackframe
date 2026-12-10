@@ -2,17 +2,18 @@ import type { NextRequest } from 'next/server';
 import { CLIENT_STATUSES, CURRENCIES, REQUEST_SOURCES, labelOf } from '@/lib/crm/constants';
 import { today } from '@/lib/crm/dates';
 import { toDecimal } from '@/lib/crm/money';
-import { requireUser } from '@/server/auth/session';
+import { hasPermission } from '@/lib/crm/permissions';
+import { requirePermission } from '@/server/auth/session';
 import { clientFilter, listClients, outstandingByClient } from '@/server/clients';
 import { csvResponse } from '@/server/csv';
 
 /** Every client that matches the filters of the list the link was on. */
 export async function GET(request: NextRequest) {
-  const user = await requireUser();
+  const user = await requirePermission('clients');
   const filter = clientFilter(Object.fromEntries(request.nextUrl.searchParams));
   const [clients, outstanding] = await Promise.all([
     listClients(filter),
-    user.role === 'owner' ? outstandingByClient() : null,
+    hasPermission(user, 'finance') ? outstandingByClient() : null,
   ]);
 
   // One column per currency that somebody owes money in.

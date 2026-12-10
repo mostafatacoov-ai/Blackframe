@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ExpenseForm } from '@/components/admin/finance/ExpenseForm';
 import { PageHeader } from '@/components/admin/ui';
 import { today } from '@/lib/crm/dates';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { projectChoices } from '@/server/lookups';
 import { getBusinessSettings } from '@/server/settings';
@@ -14,7 +14,7 @@ export default async function NewExpensePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const projectId = parseId((await searchParams).project);
   const [projects, business] = await Promise.all([projectChoices(), getBusinessSettings()]);
   const project = projects.find((p) => p.value === String(projectId));

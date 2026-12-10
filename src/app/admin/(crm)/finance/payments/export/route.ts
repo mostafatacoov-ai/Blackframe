@@ -1,13 +1,13 @@
 import type { NextRequest } from 'next/server';
 import { PAYMENT_METHODS, labelOf } from '@/lib/crm/constants';
 import { today } from '@/lib/crm/dates';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { csvResponse } from '@/server/csv';
 import { listPayments, paymentFilter } from '@/server/payments';
 
 /** Every payment that matches the filters of the list the link was on. */
 export async function GET(request: NextRequest) {
-  await requireOwner();
+  await requirePermission('finance');
   const payments = await listPayments(paymentFilter(Object.fromEntries(request.nextUrl.searchParams)));
 
   return csvResponse(

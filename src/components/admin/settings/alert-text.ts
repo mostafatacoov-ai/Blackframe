@@ -1,6 +1,6 @@
 import type { Tone } from '@/lib/crm/constants';
 import type { NotificationStatus } from '@/server/notifications';
-import type { WhatsAppSettings } from '@/server/settings';
+import type { EmailSettings, WhatsAppSettings } from '@/server/settings';
 
 // Words for the WhatsApp settings. No credentials in here: only whether there are any.
 
@@ -19,6 +19,17 @@ export function missingDetails(s: WhatsAppSettings): string[] {
         ? [['the API key', s.callmebotKey]]
         : [];
   if (s.provider !== 'none') needed.unshift(['the number that receives the alerts', s.recipient]);
+  return needed.filter(([, value]) => !value).map(([label]) => label);
+}
+
+/** The same for email alerts. */
+export function missingEmailDetails(s: EmailSettings): string[] {
+  const needed: [string, unknown][] = [
+    ['who receives the alerts', s.recipients.length],
+    ['the mail server', s.host],
+    ['the username', s.username],
+    ['the password', s.password],
+  ];
   return needed.filter(([, value]) => !value).map(([label]) => label);
 }
 

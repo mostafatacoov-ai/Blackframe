@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ClientForm } from '@/components/admin/clients/ClientForm';
 import { ActionButton } from '@/components/admin/form';
 import { PageHeader, Panel } from '@/components/admin/ui';
-import { requireUser } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { clientDependants, describeCounts, getClient } from '@/server/clients';
 import { parseId } from '@/server/form';
 import { deleteClient } from '../../actions';
@@ -11,7 +11,7 @@ import { deleteClient } from '../../actions';
 export const metadata: Metadata = { title: 'Edit client' };
 
 export default async function EditClientPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireUser();
+  const user = await requirePermission('clients');
   const id = parseId((await params).id);
   const client = id ? await getClient(id) : null;
   if (!client) notFound();

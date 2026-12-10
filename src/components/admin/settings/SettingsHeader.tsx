@@ -2,12 +2,13 @@ import { FilterTabs, PageHeader } from '../ui';
 
 const TABS = [
   { key: 'account', label: 'My account', href: '/admin/settings' },
-  { key: 'team', label: 'Team', href: '/admin/settings/team' },
+  { key: 'team', label: 'Users & rules', href: '/admin/settings/team' },
   { key: 'business', label: 'Business', href: '/admin/settings/business' },
   { key: 'whatsapp', label: 'WhatsApp alerts', href: '/admin/settings/whatsapp' },
+  { key: 'email', label: 'Email alerts', href: '/admin/settings/email' },
 ] as const;
 
-/** Everything except the account is for owners, so other people get no tabs. */
+/** Everything except My account requires the `settings` permission (Admins always have it). */
 export function SettingsHeader({ active, isOwner }: { active: (typeof TABS)[number]['key']; isOwner: boolean }) {
   return (
     <>

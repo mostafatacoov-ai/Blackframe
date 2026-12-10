@@ -1,7 +1,7 @@
 import { isArea } from '@/lib/crm/areas';
 import { PRIORITIES, REQUEST_SOURCES, REQUEST_STATUSES, SERVICE_TYPES, labelOf, requestRef } from '@/lib/crm/constants';
 import { today, toLocalInput } from '@/lib/crm/dates';
-import { requireUser } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { csvResponse } from '@/server/csv';
 import { parseExtra } from '@/server/notifications';
 import { readRequestFilters, requestExport } from '@/server/requests';
@@ -10,9 +10,9 @@ import { readRequestFilters, requestExport } from '@/server/requests';
 const moment = (date: Date | null) => toLocalInput(date).replace('T', ' ');
 
 export async function GET(request: Request): Promise<Response> {
-  await requireUser();
   const query = Object.fromEntries(new URL(request.url).searchParams);
   const area = isArea(query.area) ? query.area : 'web';
+  await requirePermission(area);
   const filters = readRequestFilters(query, area);
   const rows = await requestExport(filters);
 

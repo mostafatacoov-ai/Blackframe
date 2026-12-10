@@ -117,3 +117,61 @@ export const isWhatsAppReady = (s: WhatsAppSettings) =>
   s.recipient !== '' &&
   ((s.provider === 'meta' && s.token !== '' && s.phoneNumberId !== '') ||
     (s.provider === 'callmebot' && s.callmebotKey !== ''));
+
+/* ---------------------------------------------------------------- Email alerts */
+
+export type MailSecurity = 'ssl' | 'starttls';
+
+/** An ordinary mailbox's outgoing (SMTP) server, such as Zoho Mail or Gmail. */
+export interface EmailSettings {
+  enabled: boolean;
+  /** Who receives the alerts. */
+  recipients: string[];
+  host: string;
+  port: number;
+  /** "ssl" from the start (usually port 465), or "starttls" after connecting (usually 587). */
+  security: MailSecurity;
+  username: string;
+  /** Decrypted on read. Never send it to the browser. */
+  password: string;
+  /** The sender. Empty means the username, which is usually an address. */
+  from: string;
+}
+
+const EMAIL_DEFAULTS: EmailSettings = {
+  enabled: false,
+  recipients: [siteConfig.email],
+  host: '',
+  port: 465,
+  security: 'ssl',
+  username: '',
+  password: '',
+  from: '',
+};
+
+let lastEmail: EmailSettings | null = null;
+
+export async function getEmailSettings(): Promise<EmailSettings> {
+  const stored = (await readJson('email')) as Partial<EmailSettings>;
+  lastEmail = {
+    ...EMAIL_DEFAULTS,
+    ...stored,
+    recipients: Array.isArray(stored.recipients) ? stored.recipients.filter((r) => typeof r === 'string') : EMAIL_DEFAULTS.recipients,
+    password: stored.password ? (unseal(stored.password) ?? '') : '',
+  };
+  return lastEmail;
+}
+
+export const lastKnownEmailSettings = () => lastEmail;
+
+/** Pass the full settings. The password is encrypted before it is stored. */
+export async function saveEmailSettings(value: EmailSettings): Promise<void> {
+  await writeJson('email', { ...value, password: value.password ? seal(value.password) : '' });
+  lastEmail = value;
+}
+
+/** The address the alerts come from. */
+export const senderAddress = (s: EmailSettings) => s.from || s.username;
+
+export const isEmailReady = (s: EmailSettings) =>
+  s.enabled && s.recipients.length > 0 && s.host !== '' && s.username !== '' && s.password !== '' && senderAddress(s).includes('@');

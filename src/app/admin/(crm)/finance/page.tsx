@@ -7,7 +7,7 @@ import { MONEY_AREAS } from '@/lib/crm/areas';
 import { CURRENCIES, EXPENSE_CATEGORIES, INVOICE_STATUSES, labelOf, type Currency } from '@/lib/crm/constants';
 import { addDays, daysBetween, formatDate, today } from '@/lib/crm/dates';
 import { formatMoney, toCents, type Cents } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { cashFlow, financeSummary } from '@/server/finance';
 import {
   DEFAULT_PERIOD,
@@ -37,7 +37,7 @@ export default async function FinancePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const params = await searchParams;
   const period = periodParam(params.period);
   const day = today();

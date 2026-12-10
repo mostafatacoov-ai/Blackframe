@@ -12,7 +12,8 @@ import { requestHref } from '@/lib/crm/areas';
 import { CLIENT_STATUSES, REQUEST_SOURCES, REQUEST_STATUSES, SERVICE_TYPES, labelOf, requestRef } from '@/lib/crm/constants';
 import { formatDate, today } from '@/lib/crm/dates';
 import { internationalDigits, telUrl } from '@/lib/crm/phone';
-import { requireUser } from '@/server/auth/session';
+import { hasPermission } from '@/lib/crm/permissions';
+import { requirePermission } from '@/server/auth/session';
 import { clientRequests, getClient } from '@/server/clients';
 import { parseId } from '@/server/form';
 import { listProjects } from '@/server/projects';
@@ -20,15 +21,15 @@ import { listProjects } from '@/server/projects';
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await requireUser();
+  await requirePermission('clients');
   const id = parseId((await params).id);
   const client = id ? await getClient(id) : null;
   return { title: client?.name ?? 'Client' };
 }
 
 export default async function ClientPage({ params }: Props) {
-  const user = await requireUser();
-  const isOwner = user.role === 'owner';
+  const user = await requirePermission('clients');
+  const isOwner = hasPermission(user, 'finance');
   const id = parseId((await params).id);
   const client = id ? await getClient(id) : null;
   if (!client) notFound();

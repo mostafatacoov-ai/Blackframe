@@ -1,44 +1,58 @@
 import Link from '@/components/admin/Link';
 import type { ReactNode } from 'react';
 import { formatDateTime, formatRelative } from '@/lib/crm/dates';
-import type { NotificationRow } from '@/server/notifications';
+import type { AlertChannel, NotificationRow } from '@/server/notifications';
 import { resendAlert } from '@/app/admin/(crm)/requests/actions';
 import { ActionButton } from '../form';
 import { Badge, Panel } from '../ui';
 
-/** Whether the WhatsApp alert about a request reached the studio. */
-export function AlertStatus({
-  requestId,
-  alert,
-  ready,
-  isOwner,
-}: {
-  requestId: number;
+const CHANNELS: Record<AlertChannel, { title: string; settings: string }> = {
+  whatsapp: { title: 'WhatsApp', settings: '/admin/settings/whatsapp' },
+  email: { title: 'Email', settings: '/admin/settings/email' },
+};
+
+export interface ChannelAlert {
+  channel: AlertChannel;
+  /** The latest alert on this channel. */
   alert: NotificationRow | null;
-  /** WhatsApp alerts are set up and switched on. */
+  /** The channel is set up and switched on. */
   ready: boolean;
-  isOwner: boolean;
-}) {
-  const { badge, text } = describe(alert);
+}
+
+/** Whether the alerts about a request reached the studio, one channel after the other. */
+export function AlertStatus({ requestId, channels, isOwner }: { requestId: number; channels: ChannelAlert[]; isOwner: boolean }) {
   return (
-    <Panel title="WhatsApp alert" actions={badge}>
-      {(ready || alert?.status !== 'skipped') && <div className="mb-3 space-y-2 text-sm text-zinc-300">{text}</div>}
-      {ready ? (
-        <ActionButton action={resendAlert} fields={{ id: requestId }}>
-          {alert?.status === 'pending' ? 'Try now' : alert ? 'Send alert again' : 'Send alert'}
-        </ActionButton>
-      ) : (
-        <p className="text-sm text-zinc-300">
-          Alerts are not set up.{' '}
-          {isOwner ? (
-            <Link href="/admin/settings/whatsapp" className="crm-link">
-              Set them up in Settings
-            </Link>
-          ) : (
-            'An owner can do that in Settings.'
-          )}
-        </p>
-      )}
+    <Panel title="Alerts" flush>
+      <div className="divide-y divide-white/[0.05]">
+        {channels.map(({ channel, alert, ready }) => {
+          const { badge, text } = describe(alert);
+          return (
+            <section key={channel} className="px-4 py-4 sm:px-5" aria-label={`${CHANNELS[channel].title} alert`}>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <h3 className="text-sm font-medium text-white">{CHANNELS[channel].title}</h3>
+                {badge}
+              </div>
+              {(ready || alert?.status !== 'skipped') && <div className="mb-3 space-y-2 text-sm text-zinc-300">{text}</div>}
+              {ready ? (
+                <ActionButton action={resendAlert} fields={{ id: requestId, channel }}>
+                  {alert?.status === 'pending' ? 'Try now' : alert ? 'Send again' : 'Send'}
+                </ActionButton>
+              ) : (
+                <p className="text-sm text-zinc-300">
+                  Not set up.{' '}
+                  {isOwner ? (
+                    <Link href={CHANNELS[channel].settings} className="crm-link">
+                      Set it up in Settings
+                    </Link>
+                  ) : (
+                    'An owner can do that in Settings.'
+                  )}
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </Panel>
   );
 }

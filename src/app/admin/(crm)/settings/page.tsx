@@ -5,6 +5,7 @@ import { describeDevice } from '@/components/admin/settings/device';
 import { SettingsHeader } from '@/components/admin/settings/SettingsHeader';
 import { Badge, Panel } from '@/components/admin/ui';
 import { formatDate, formatDateTime, formatRelative, today } from '@/lib/crm/dates';
+import { hasPermission } from '@/lib/crm/permissions';
 import { MIN_PASSWORD_LENGTH } from '@/server/auth/password';
 import { requireUser } from '@/server/auth/session';
 import { listDevices, type Device } from '@/server/users';
@@ -18,7 +19,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <SettingsHeader active="account" isOwner={user.role === 'owner'} />
+      <SettingsHeader active="account" isOwner={hasPermission(user, 'settings')} />
       <div className="max-w-3xl space-y-5">
         <Panel title="Profile">
           <ActionForm action={updateProfile} label="Profile">

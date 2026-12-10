@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { TaskForm } from '@/components/admin/tasks/TaskForm';
 import { taskHome, TASK_LINK_KINDS, type TaskLink } from '@/components/admin/tasks/task-links';
 import { PageHeader } from '@/components/admin/ui';
-import { requireUser } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices, projectChoices } from '@/server/lookups';
 import { assigneeChoices, requestChoices, taskLinkExists } from '@/server/tasks';
@@ -14,7 +14,7 @@ export default async function NewTaskPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await requireUser();
+  const user = await requirePermission('tasks');
   const params = await searchParams;
 
   // ?project=, ?client= or ?request=

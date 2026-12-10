@@ -8,7 +8,7 @@ import { normaliseDigits } from '@/lib/crm/money';
 import { internationalDigits } from '@/lib/crm/phone';
 import { runAction } from '@/server/action';
 import { hit } from '@/server/auth/rate-limit';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { readForm } from '@/server/form';
 import { drainNotifications, requeueFailedAlerts } from '@/server/notifications';
 import { getWhatsAppSettings, isWhatsAppReady, saveWhatsAppSettings, type WhatsAppSettings } from '@/server/settings';
@@ -25,7 +25,7 @@ const TOO_MANY = 'That was a lot of attempts. Wait a while and try again.';
 
 /** Alerts that failed lately are tried again, now that the settings may work. */
 async function sendMissedAlerts() {
-  await requeueFailedAlerts();
+  await requeueFailedAlerts('whatsapp');
   after(() => drainNotifications());
 }
 
@@ -52,7 +52,7 @@ function readSecret(f: Form, name: string, stored: string, check: (value: string
 
 export async function saveWhatsApp(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('settings');
     const f = readForm(formData);
     const provider = f.raw('provider');
     if (provider !== 'none' && provider !== 'meta' && provider !== 'callmebot') return failure('Choose how alerts are sent.');
@@ -123,7 +123,7 @@ function testAlert(): AlertMessage {
 
 export async function sendTestAlert(_state: ActionState | null, _form: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('settings');
     const settings = await getWhatsAppSettings();
     if (!isWhatsAppReady(settings)) return failure('Alerts are not set up yet. Fill in the form above and save it first.');
     if (!(await hit('whatsapp-test', '', 8, 15 * 60))) return failure(TOO_MANY);
@@ -138,7 +138,7 @@ export async function sendTestAlert(_state: ActionState | null, _form: FormData)
 
 export async function createAlertTemplate(_state: ActionState | null, _form: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('settings');
     const settings = await getWhatsAppSettings();
     if (settings.provider !== 'meta' || !settings.token || !settings.businessAccountId) {
       return failure('Save the WhatsApp Business account ID and the access token first.');
@@ -161,7 +161,7 @@ export async function createAlertTemplate(_state: ActionState | null, _form: For
 
 export async function registerSender(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('settings');
     const f = readForm(formData);
     const pin = normaliseDigits(f.raw('pin'));
     if (!/^\d{6}$/.test(pin)) {

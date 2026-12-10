@@ -15,7 +15,8 @@ import {
 } from '@/components/admin/ui';
 import { CLIENT_STATUSES } from '@/lib/crm/constants';
 import { formatDate, today } from '@/lib/crm/dates';
-import { requireUser } from '@/server/auth/session';
+import { hasPermission } from '@/lib/crm/permissions';
+import { requirePermission } from '@/server/auth/session';
 import { clientCounts, clientFilter, listClients, outstandingByClient } from '@/server/clients';
 import { parseId } from '@/server/form';
 
@@ -29,8 +30,8 @@ export default async function ClientsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await requireUser();
-  const isOwner = user.role === 'owner';
+  const user = await requirePermission('clients');
+  const isOwner = hasPermission(user, 'finance');
   const params = await searchParams;
   const filter = clientFilter(params);
   const { q, status } = filter;

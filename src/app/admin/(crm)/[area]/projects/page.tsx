@@ -6,6 +6,7 @@ import { Combobox, Select } from '@/components/admin/form';
 import { ProjectTable } from '@/components/admin/projects/ProjectTable';
 import { EmptyState, FilterTabs, PageHeader, Pagination, Panel, withQuery } from '@/components/admin/ui';
 import { AREAS, servicesIn, statusesIn } from '@/lib/crm/areas';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireUser } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices } from '@/server/lookups';
@@ -25,7 +26,7 @@ export default async function ProjectsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireUser();
-  const isOwner = user.role === 'owner';
+  const isOwner = hasPermission(user, 'finance');
   const area = await readArea(route);
   const path = `/admin/${area}/projects`;
   const one = AREAS[area].project.toLowerCase();

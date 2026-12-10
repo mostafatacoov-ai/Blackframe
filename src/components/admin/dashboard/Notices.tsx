@@ -4,15 +4,21 @@ import { requestRef } from '@/lib/crm/constants';
 import type { Dashboard } from '@/server/dashboard';
 import { Notice, Panel } from '../ui';
 
-const ALERT_SETTINGS = '/admin/settings/whatsapp';
+const ALERT_SETTINGS = { whatsapp: '/admin/settings/whatsapp', email: '/admin/settings/email' } as const;
 const SHOWN = 5;
 
 const STEPS = {
   whatsapp: {
     title: 'Connect WhatsApp',
     text: 'You get a message on your phone as soon as someone sends a request from the website.',
-    href: ALERT_SETTINGS,
+    href: ALERT_SETTINGS.whatsapp,
     action: 'Set up alerts',
+  },
+  email: {
+    title: 'Turn on email alerts',
+    text: 'Every request from the website also arrives in your inbox, with all its details.',
+    href: ALERT_SETTINGS.email,
+    action: 'Set up email',
   },
   business: {
     title: 'Fill in your business details',
@@ -28,14 +34,17 @@ const STEPS = {
   },
 };
 
-/** First steps for a new CRM, then anything wrong with the WhatsApp alerts. */
+/** First steps for a new CRM, then anything wrong with the alerts. */
 export function Notices({ data, isOwner }: { data: Dashboard; isOwner: boolean }) {
   const setup = isOwner
     ? [...(data.done.business ? [] : [STEPS.business]), ...(data.done.clients ? [] : [STEPS.client])]
     : [];
-  // While there are other steps, connecting WhatsApp is the first of them. On its own it becomes a notice.
-  const steps = setup.length && !data.alertsReady ? [STEPS.whatsapp, ...setup] : setup;
-  const alertsOff = !data.alertsReady && !setup.length;
+  const ready = data.alertsReady;
+  // While there are other steps, the alerts come first among them. With neither channel on, that becomes a notice.
+  const steps = setup.length
+    ? [...(ready.whatsapp ? [] : [STEPS.whatsapp]), ...(ready.email ? [] : [STEPS.email]), ...setup]
+    : setup;
+  const alertsOff = !ready.whatsapp && !ready.email && !setup.length;
   if (!steps.length && !alertsOff && !data.failedAlerts.length) return null;
 
   return (
@@ -61,16 +70,16 @@ export function Notices({ data, isOwner }: { data: Dashboard; isOwner: boolean }
       {alertsOff && (
         <Notice
           tone="warning"
-          title="WhatsApp alerts are off"
+          title="Alerts are off"
           action={
             isOwner && (
-              <Link href={ALERT_SETTINGS} className="crm-btn-secondary">
+              <Link href={ALERT_SETTINGS.whatsapp} className="crm-btn-secondary">
                 Set up alerts
               </Link>
             )
           }
         >
-          New requests only show up here.{!isOwner && ' An owner can turn alerts on in Settings.'}
+          New requests only show up here, with no WhatsApp message or email.{!isOwner && ' An owner can turn alerts on in Settings.'}
         </Notice>
       )}
 
@@ -84,10 +93,10 @@ function FailedAlerts({ alerts, isOwner }: { alerts: Dashboard['failedAlerts']; 
   return (
     <Notice
       tone="danger"
-      title={`${alerts.length} WhatsApp ${alerts.length === 1 ? 'alert' : 'alerts'} from the last 7 days could not be sent`}
+      title={`No alert reached you about ${alerts.length} ${alerts.length === 1 ? 'request' : 'requests'} from the last 7 days`}
       action={
         isOwner && (
-          <Link href={ALERT_SETTINGS} className="crm-btn-secondary">
+          <Link href={ALERT_SETTINGS[alerts[0].channel]} className="crm-btn-secondary">
             See why
           </Link>
         )

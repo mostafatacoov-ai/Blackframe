@@ -4,7 +4,7 @@ import { ListSearch } from '@/components/admin/clients/ListSearch';
 import { QuickAdd } from '@/components/admin/tasks/QuickAdd';
 import { TaskList } from '@/components/admin/tasks/TaskList';
 import { EmptyState, FilterTabs, PageHeader, Pagination, Panel, withQuery } from '@/components/admin/ui';
-import { requireUser } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { listTasks, taskCounts, taskGroup, type Task, type TaskFilter, type TaskGroup } from '@/server/tasks';
 
@@ -25,7 +25,7 @@ export default async function TasksPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await requireUser();
+  const user = await requirePermission('tasks');
   const params = await searchParams;
   const filter: TaskFilter = {
     q: typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '',

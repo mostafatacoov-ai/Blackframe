@@ -5,7 +5,7 @@ import { failure, success, type ActionState } from '@/lib/crm/action-state';
 import { ACTIVITY_KINDS, type ActivityEntity } from '@/lib/crm/constants';
 import { runAction } from '@/server/action';
 import { logActivity } from '@/server/activities';
-import { requireOwner, requireUser } from '@/server/auth/session';
+import { requirePermission, requireUser } from '@/server/auth/session';
 import { readForm } from '@/server/form';
 import { exists } from '@/server/lookups';
 
@@ -16,7 +16,12 @@ export async function addNote(_: ActionState | null, formData: FormData): Promis
     const f = readForm(formData);
     const entity = f.raw('entity');
     // Invoices belong to finance, which only owners can see.
-    const user = entity === 'invoice' ? await requireOwner() : await requireUser();
+    const user =
+      entity === 'invoice'
+        ? await requirePermission('finance')
+        : entity === 'client'
+          ? await requirePermission('clients')
+          : await requireUser();
 
     const entityId = f.id('entityId', 'Record', { required: true });
     const kind = f.option('kind', 'Kind', ACTIVITY_KINDS, 'note');

@@ -5,7 +5,7 @@ import { dueInputs } from '@/components/admin/tasks/due';
 import { TaskForm } from '@/components/admin/tasks/TaskForm';
 import { taskHome } from '@/components/admin/tasks/task-links';
 import { PageHeader } from '@/components/admin/ui';
-import { requireUser } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices, projectChoices } from '@/server/lookups';
 import { assigneeChoices, getTask, requestChoices, taskLink } from '@/server/tasks';
@@ -14,7 +14,7 @@ import { deleteTask } from '../../actions';
 export const metadata: Metadata = { title: 'Edit task' };
 
 export default async function EditTaskPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  await requirePermission('tasks');
   const id = parseId((await params).id);
   const task = id ? await getTask(id) : null;
   if (!task) notFound();

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { success, type ActionState } from '@/lib/crm/action-state';
 import { runAction } from '@/server/action';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { readForm } from '@/server/form';
 import { saveBusinessSettings, type BusinessSettings } from '@/server/settings';
 
@@ -12,7 +12,7 @@ const PREFIX = /^[A-Z0-9](?:[A-Z0-9-]{0,8}[A-Z0-9])?$/;
 
 export async function saveBusiness(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('settings');
     const f = readForm(formData);
     const values: BusinessSettings = {
       name: f.text('name', 'Business name', { required: true, max: 160 }),

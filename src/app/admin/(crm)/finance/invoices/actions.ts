@@ -8,7 +8,7 @@ import type { InvoiceState } from '@/lib/crm/constants';
 import { toDecimal } from '@/lib/crm/money';
 import { runAction } from '@/server/action';
 import { deleteActivities, logActivity } from '@/server/activities';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { lockClient } from '@/server/clients';
 import { transaction, type Db } from '@/server/db';
 import { nextInvoiceNumber } from '@/server/finance';
@@ -102,7 +102,7 @@ async function checkParties({ client_id, project_id }: InvoiceValues, tx: Db): P
 
 export async function createInvoice(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const invoice = readInvoice(f);
     if (!invoice) return f.error();
@@ -125,7 +125,7 @@ export async function createInvoice(_: ActionState | null, formData: FormData): 
 
 export async function saveInvoice(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const id = f.id('id', 'Invoice', { required: true });
     if (!id) return failure(GONE);
@@ -157,7 +157,7 @@ const STATE_NAMES: Record<InvoiceState, string> = { draft: 'a draft', sent: 'mar
 /** Posts `to`: 'sent', 'draft' or 'void'. */
 export async function changeInvoiceState(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const id = f.id('id', 'Invoice', { required: true });
     const to = (['sent', 'draft', 'void'] as const).find((state) => state === f.raw('to'));
@@ -192,7 +192,7 @@ export async function changeInvoiceState(_: ActionState | null, formData: FormDa
 
 export async function deleteInvoice(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const id = f.id('id', 'Invoice', { required: true });
     if (!id) return failure(GONE);

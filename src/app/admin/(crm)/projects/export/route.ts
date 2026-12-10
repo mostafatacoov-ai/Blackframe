@@ -3,7 +3,8 @@ import { isArea, statusesIn } from '@/lib/crm/areas';
 import { PRIORITIES, SERVICE_TYPES, labelOf, projectRef } from '@/lib/crm/constants';
 import { toLocalInput, today } from '@/lib/crm/dates';
 import { PRINT_FIELDS } from '@/lib/crm/print';
-import { requireUser } from '@/server/auth/session';
+import { hasPermission } from '@/lib/crm/permissions';
+import { requirePermission } from '@/server/auth/session';
 import { csvResponse } from '@/server/csv';
 import { listProjects, projectFilter } from '@/server/projects';
 
@@ -12,10 +13,10 @@ const moment = (date: Date | null) => toLocalInput(date).replace('T', ' ');
 
 /** Every project that matches the filters of the list the link was on. */
 export async function GET(request: NextRequest) {
-  const user = await requireUser();
-  const withMoney = user.role === 'owner';
   const query = Object.fromEntries(request.nextUrl.searchParams);
   const area = isArea(query.area) ? query.area : 'web';
+  const user = await requirePermission(area);
+  const withMoney = hasPermission(user, 'finance');
   const printing = area === 'printing';
   const filter = projectFilter(query, area);
   const projects = await listProjects(filter, { withMoney });

@@ -2,9 +2,17 @@ import 'server-only';
 import { SERVICE_TYPES, labelOf, type ServiceType } from '@/lib/crm/constants';
 import { logActivity } from './activities';
 import { db, transaction } from './db';
+import { buildEmail } from './email/message';
+import { sendEmail } from './email/send';
 import { queueAlert } from './notifications';
-import { lastKnownWhatsAppSettings, getBusinessSettings, isWhatsAppReady } from './settings';
-import { buildAlert } from './whatsapp/message';
+import {
+  getBusinessSettings,
+  isEmailReady,
+  isWhatsAppReady,
+  lastKnownEmailSettings,
+  lastKnownWhatsAppSettings,
+} from './settings';
+import { buildAlert, type AlertRequest } from './whatsapp/message';
 import { sendAlert } from './whatsapp/providers';
 
 export interface WebsiteRequest {
@@ -75,13 +83,16 @@ export async function saveWebsiteRequest(input: WebsiteRequest): Promise<{ id: n
 let unsaved: number[] = [];
 
 /**
- * Last resort when the database is down: the WhatsApp message becomes the only copy of the request.
- * True only when the message holds all of it.
+ * Last resort when the database is down: an alert becomes the only copy of the request.
+ * True only when one that holds all of it went out.
  */
 export async function sendUnsavedRequest(input: WebsiteRequest): Promise<boolean> {
-  const settings = lastKnownWhatsAppSettings();
-  // CallMeBot alerts leave out the client's details, so they can't replace the record.
-  if (!settings || settings.provider !== 'meta' || !isWhatsAppReady(settings)) return false;
+  const whatsapp = lastKnownWhatsAppSettings();
+  const email = lastKnownEmailSettings();
+  // Only Meta's alerts carry the client's details; the other services get a link to the CRM.
+  const viaWhatsApp = whatsapp !== null && whatsapp.provider === 'meta' && isWhatsAppReady(whatsapp) ? whatsapp : null;
+  const viaEmail = email !== null && isEmailReady(email) ? email : null;
+  if (!viaWhatsApp && !viaEmail) return false;
 
   // The usual limits are in the database, so this one is kept here.
   const now = Date.now();
@@ -89,7 +100,15 @@ export async function sendUnsavedRequest(input: WebsiteRequest): Promise<boolean
   if (unsaved.length >= 20) return false;
   unsaved.push(now);
 
-  const message = buildAlert({ id: null, company: null, ...input });
-  const result = await sendAlert(settings, message);
-  return result.ok && message.complete;
+  const request: AlertRequest = { id: null, company: null, ...input };
+  const sent = await Promise.all([
+    viaEmail ? sendEmail(viaEmail, buildEmail(request)).then((r) => r.ok) : false,
+    viaWhatsApp
+      ? (() => {
+          const message = buildAlert(request);
+          return sendAlert(viaWhatsApp, message).then((r) => r.ok && message.complete);
+        })()
+      : false,
+  ]);
+  return sent.some(Boolean);
 }

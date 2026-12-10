@@ -8,7 +8,7 @@ import { failure, success, type ActionState } from '@/lib/crm/action-state';
 import { PRIORITIES, TASK_STATUSES } from '@/lib/crm/constants';
 import { runAction } from '@/server/action';
 import { logActivity } from '@/server/activities';
-import { requireUser } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { db, transaction } from '@/server/db';
 import { readForm } from '@/server/form';
 import {
@@ -72,7 +72,7 @@ async function readTask(f: Form, keepAssignee: number | null = null): Promise<Ta
 
 export async function createTask(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireUser();
+    const user = await requirePermission('tasks');
     const f = readForm(formData);
     const values = await readTask(f);
     if (f.invalid) return f.error();
@@ -85,7 +85,7 @@ export async function createTask(_: ActionState | null, formData: FormData): Pro
 
 export async function saveTask(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireUser();
+    await requirePermission('tasks');
     const f = readForm(formData);
     const id = f.id('id', 'Task', { required: true });
     const task = id ? await getTask(id) : null;
@@ -103,7 +103,7 @@ export async function saveTask(_: ActionState | null, formData: FormData): Promi
 /** The one-line form above a list: a title, and a day if it has one. */
 export async function quickAddTask(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireUser();
+    const user = await requirePermission('tasks');
     const f = readForm(formData);
     const title = f.text('title', 'Title', { required: true, max: 255 });
     const dueAt = readDue(f);
@@ -134,7 +134,7 @@ export async function quickAddTask(_: ActionState | null, formData: FormData): P
 
 export async function toggleTask(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireUser();
+    await requirePermission('tasks');
     const f = readForm(formData);
     const id = f.id('id', 'Task', { required: true });
     const done = f.checkbox('done');
@@ -150,7 +150,7 @@ export async function toggleTask(_: ActionState | null, formData: FormData): Pro
 /** With `leave`, goes back to the record the task belonged to: for the task's own page. */
 export async function deleteTask(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireUser();
+    const user = await requirePermission('tasks');
     const f = readForm(formData);
     const id = f.id('id', 'Task', { required: true });
     const task = id ? await getTask(id) : null;

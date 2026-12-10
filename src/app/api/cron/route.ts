@@ -7,7 +7,7 @@ import { runScheduledWork } from '@/server/notifications';
 export const dynamic = 'force-dynamic';
 
 /**
- * Retries WhatsApp alerts that failed. Call every few minutes from a scheduled job:
+ * Retries WhatsApp and email alerts that failed. Call every few minutes from a scheduled job:
  *   curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://blackframe.group/api/cron
  */
 export async function GET(request: Request) {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { InvoiceEditor } from '@/components/admin/finance/InvoiceEditor';
 import { PageHeader } from '@/components/admin/ui';
 import { addDays, today } from '@/lib/crm/dates';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices, projectChoices } from '@/server/lookups';
 import { getBusinessSettings } from '@/server/settings';
@@ -14,7 +14,7 @@ export default async function NewInvoicePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const params = await searchParams;
   const [clients, projects, business] = await Promise.all([clientChoices(), projectChoices(), getBusinessSettings()]);
 

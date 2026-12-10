@@ -9,6 +9,7 @@ import { formatDateTime, toLocalInput, today } from '@/lib/crm/dates';
 import { EMPTY_TICKET, PRINT_FIELDS } from '@/lib/crm/print';
 import { runAction } from '@/server/action';
 import { deleteActivities, logActivity } from '@/server/activities';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireOwner, requireUser } from '@/server/auth/session';
 import { describeCounts, getClient } from '@/server/clients';
 import { transaction } from '@/server/db';
@@ -60,8 +61,9 @@ export async function createProject(_: ActionState | null, formData: FormData): 
     const f = readForm(formData);
     const details = readDetails(f);
     const area = areaOf(details.type);
+    if (!hasPermission(user, area)) return failure("You don't have permission for this section.");
     const status = f.option('status', 'Status', statusesIn(area), 'planning');
-    const money = user.role === 'owner' ? readMoney(f) : null;
+    const money = hasPermission(user, 'finance') ? readMoney(f) : null;
 
     const client = details.client_id ? await getClient(details.client_id) : null;
     if (!client) f.fail('client_id', 'This client no longer exists.');
@@ -103,8 +105,10 @@ export async function saveProject(_: ActionState | null, formData: FormData): Pr
     if (!id) return failure(GONE);
 
     const details = readDetails(f);
-    const status = f.option('status', 'Status', statusesIn(areaOf(details.type)));
-    const money = user.role === 'owner' ? readMoney(f) : null;
+    const area = areaOf(details.type);
+    if (!hasPermission(user, area)) return failure("You don't have permission for this section.");
+    const status = f.option('status', 'Status', statusesIn(area));
+    const money = hasPermission(user, 'finance') ? readMoney(f) : null;
     if (f.invalid) return f.error();
 
     const problem = await transaction(async (tx): Promise<ActionState | null> => {

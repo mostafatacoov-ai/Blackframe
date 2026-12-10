@@ -10,7 +10,7 @@ import { MONEY_AREAS } from '@/lib/crm/areas';
 import { CURRENCIES, EXPENSE_CATEGORIES, PAYMENT_METHODS, labelOf } from '@/lib/crm/constants';
 import { formatDate } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { expenseFilter, expenseTotals, listExpenses } from '@/server/expenses';
 import { parseId } from '@/server/form';
 import { projectChoices } from '@/server/lookups';
@@ -25,7 +25,7 @@ export default async function ExpensesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const params = await searchParams;
   const filter = expenseFilter(params);
   const query = {

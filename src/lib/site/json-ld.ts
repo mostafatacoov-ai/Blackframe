@@ -25,7 +25,8 @@ const AREAS = [
 function organization(lang: Locale, dict: Dictionary): Node {
   const profiles = Object.values(siteConfig.social).filter(Boolean);
   return {
-    '@type': 'ProfessionalService',
+    // Both: some readers only look for Organization, and ProfessionalService says what kind.
+    '@type': ['Organization', 'ProfessionalService'],
     ...ORGANIZATION,
     name: siteConfig.name,
     alternateName: 'بلاك فريم',

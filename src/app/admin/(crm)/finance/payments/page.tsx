@@ -11,7 +11,7 @@ import { MONEY_AREAS } from '@/lib/crm/areas';
 import { CURRENCIES, PAYMENT_METHODS, labelOf } from '@/lib/crm/constants';
 import { formatDate } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { listPayments, paymentFilter, paymentTotals } from '@/server/payments';
 
@@ -25,7 +25,7 @@ export default async function PaymentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  await requirePermission('finance');
   const params = await searchParams;
   const filter = paymentFilter(params);
   const query = {

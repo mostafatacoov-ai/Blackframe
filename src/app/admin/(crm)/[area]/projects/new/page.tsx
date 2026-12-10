@@ -3,6 +3,7 @@ import { ProjectForm } from '@/components/admin/projects/ProjectForm';
 import { PageHeader } from '@/components/admin/ui';
 import { AREAS, servicesIn } from '@/lib/crm/areas';
 import { EMPTY_TICKET } from '@/lib/crm/print';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireUser } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices } from '@/server/lookups';
@@ -47,7 +48,7 @@ export default async function NewProjectPage({
           description: '',
           print: EMPTY_TICKET,
         }}
-        money={user.role === 'owner' ? { budget: '', currency: client?.currency ?? business.currency } : null}
+        money={hasPermission(user, 'finance') ? { budget: '', currency: client?.currency ?? business.currency } : null}
         clients={clients}
         people={people}
         cancelHref={back}

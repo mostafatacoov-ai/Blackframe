@@ -67,9 +67,9 @@ State only facts there that are also on the site.
 ## What happens to a request
 
 1. The visitor sends the form. `POST /api/contact` checks it (honeypot, limits, rate limit per visitor).
-2. The request and its WhatsApp alert are stored together in the database.
-3. The alert goes out right away. If WhatsApp doesn't answer, it is retried for about 11 hours. The request's page in the CRM shows the alert's status and can send it again.
-4. If the database is down, the visitor gets a button that sends the same answers to the studio on WhatsApp. The form never says "received" for a request that wasn't.
+2. The request and its alerts, one by WhatsApp and one by email, are stored together in the database.
+3. The alerts go out right away, each on its own. One that fails is retried for about 11 hours. The request's page in the CRM shows each alert's status and can send it again.
+4. If the database is down, a full alert by email (or through Meta's WhatsApp API) becomes the only copy. If none can go out, the visitor gets a button that sends the same answers to the studio on WhatsApp. The form never says "received" for a request that wasn't.
 
 ## CRM
 
@@ -80,7 +80,7 @@ State only facts there that are also on the site.
 | 3D printing | The same for print requests and print orders, with their own stages, counters, file link, quantity and size | Everyone |
 | Clients, Tasks | Shared by both areas, with deadlines and a history of notes and calls | Everyone |
 | Finance | Invoices (print or save as PDF), payments, expenses, reports | Owners |
-| Settings | Account for everyone; team, business details and WhatsApp for owners | Mixed |
+| Settings | Account for everyone; team, business details, WhatsApp and email alerts for owners | Mixed |
 
 Rules worth knowing:
 
@@ -94,7 +94,7 @@ Rules worth knowing:
 
 1. Create a MySQL database and set the variables listed in `.env.example` in the hosting panel. Never commit them.
 2. Open `/admin`. The tables are created automatically. Enter `CRM_SETUP_KEY` and create the owner account. This works only once.
-3. In **Settings → WhatsApp alerts**, follow the steps, save, and send a test alert.
+3. In **Settings → WhatsApp alerts** and **Settings → Email alerts**, follow the steps, save, and send a test. Email alerts go through an ordinary mailbox's outgoing (SMTP) server, such as Zoho Mail or Gmail with an app password.
 4. In **Settings → Business**, fill in the details that appear on invoices.
 5. Add a scheduled job that runs every 3 minutes. It retries alerts, and it keeps the app from being stopped when nobody visits the site:
 

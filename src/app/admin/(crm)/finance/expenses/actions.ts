@@ -6,7 +6,7 @@ import { failure, type ActionState } from '@/lib/crm/action-state';
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS } from '@/lib/crm/constants';
 import { today } from '@/lib/crm/dates';
 import { runAction } from '@/server/action';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { deleteExpense, getExpense, insertExpense, updateExpense, type ExpenseValues } from '@/server/expenses';
 import { readForm } from '@/server/form';
 import { exists } from '@/server/lookups';
@@ -33,7 +33,7 @@ async function readExpense(f: Form): Promise<ExpenseValues | null> {
 
 export async function createExpense(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    const user = await requireOwner();
+    const user = await requirePermission('finance');
     const f = readForm(formData);
     const values = await readExpense(f);
     if (!values) return f.error();
@@ -45,7 +45,7 @@ export async function createExpense(_: ActionState | null, formData: FormData): 
 
 export async function saveExpense(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('finance');
     const f = readForm(formData);
     const id = f.id('id', 'Expense', { required: true });
     if (!id || !(await getExpense(id))) return failure(GONE);
@@ -59,7 +59,7 @@ export async function saveExpense(_: ActionState | null, formData: FormData): Pr
 
 export async function removeExpense(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
-    await requireOwner();
+    await requirePermission('finance');
     const f = readForm(formData);
     const id = f.id('id', 'Expense', { required: true });
     if (!id || !(await getExpense(id))) return failure(GONE);

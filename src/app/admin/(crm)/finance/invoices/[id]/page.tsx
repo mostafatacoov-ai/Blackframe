@@ -14,7 +14,7 @@ import { INVOICE_STATUSES, PAYMENT_METHODS, labelOf } from '@/lib/crm/constants'
 import { formatDate, formatDateTime, today } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
 import { whatsappUrl } from '@/lib/crm/phone';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { balanceOf, getInvoice, invoiceItems, invoicePayments } from '@/server/invoices';
 import { getBusinessSettings } from '@/server/settings';
@@ -23,7 +23,7 @@ import { changeInvoiceState, deleteInvoice } from '../actions';
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await requireOwner();
+  await requirePermission('finance');
   const id = parseId((await params).id);
   const invoice = id ? await getInvoice(id) : null;
   // Browsers suggest the title as the name of the PDF, so the CRM's name stays out of it.
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function InvoicePage({ params }: Props) {
-  await requireOwner();
+  await requirePermission('finance');
   const id = parseId((await params).id);
   const invoice = id ? await getInvoice(id) : null;
   if (!invoice) notFound();

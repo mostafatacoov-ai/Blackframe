@@ -5,6 +5,7 @@ import { ProjectForm } from '@/components/admin/projects/ProjectForm';
 import { PageHeader, Panel } from '@/components/admin/ui';
 import { AREAS, areaOf, projectHref } from '@/lib/crm/areas';
 import { toLocalInput } from '@/lib/crm/dates';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireUser } from '@/server/auth/session';
 import { describeCounts } from '@/server/clients';
 import { parseId } from '@/server/form';
@@ -23,8 +24,9 @@ export default async function EditProjectPage({ params }: RecordParams) {
   const area = await readArea(params);
   const one = AREAS[area].project.toLowerCase();
   const isOwner = user.role === 'owner';
+  const canFinance = hasPermission(user, 'finance');
   const id = parseId((await params).id);
-  const project = id ? await getProject(id, isOwner) : null;
+  const project = id ? await getProject(id, canFinance) : null;
   if (!project) notFound();
   const page = projectHref(project);
   if (areaOf(project.type) !== area) redirect(`${page}/edit`);
@@ -55,7 +57,7 @@ export default async function EditProjectPage({ params }: RecordParams) {
           description: project.description ?? '',
           print: project,
         }}
-        money={isOwner ? { budget: project.budget ?? '', currency: project.currency } : null}
+        money={canFinance ? { budget: project.budget ?? '', currency: project.currency } : null}
         clients={clients}
         people={people}
         cancelHref={page}

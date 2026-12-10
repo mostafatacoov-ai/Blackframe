@@ -14,6 +14,7 @@ import { AREAS, areaOf, projectHref, requestHref } from '@/lib/crm/areas';
 import { OPEN_PROJECT_STATUSES, PRIORITIES, SERVICE_TYPES, labelOf, projectRef, requestRef } from '@/lib/crm/constants';
 import { formatDate, formatDateTime, today } from '@/lib/crm/dates';
 import { PRINT_FIELDS } from '@/lib/crm/print';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireUser } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { getProject, originRequests, type Project } from '@/server/projects';
@@ -22,14 +23,14 @@ import { readArea, type RecordParams } from '../../area';
 export async function generateMetadata({ params }: RecordParams): Promise<Metadata> {
   const user = await requireUser();
   const id = parseId((await params).id);
-  const project = id ? await getProject(id, user.role === 'owner') : null;
+  const project = id ? await getProject(id, hasPermission(user, 'finance')) : null;
   return { title: project?.name ?? 'Project' };
 }
 
 export default async function ProjectPage({ params }: RecordParams) {
   const user = await requireUser();
   const area = await readArea(params);
-  const isOwner = user.role === 'owner';
+  const isOwner = hasPermission(user, 'finance');
   const id = parseId((await params).id);
   const project = id ? await getProject(id, isOwner) : null;
   if (!project) notFound();

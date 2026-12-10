@@ -6,6 +6,7 @@ import { toLocalInput } from '@/lib/crm/dates';
 import { PRINT_FIELDS } from '@/lib/crm/print';
 import { ConvertForm } from '@/components/admin/requests/ConvertForm';
 import { PageHeader } from '@/components/admin/ui';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireUser } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices } from '@/server/lookups';
@@ -58,7 +59,7 @@ export default async function ConvertRequestPage({ params }: RecordParams) {
         requestId={id}
         requestHref={href}
         clients={clients}
-        money={user.role === 'owner' ? { budget: request.estimated_value ?? '', currency } : null}
+        money={hasPermission(user, 'finance') ? { budget: request.estimated_value ?? '', currency } : null}
         defaults={{
           clientId: clientId ? String(clientId) : '',
           clientHint: match ? MATCH_HINT[match.reason] : undefined,

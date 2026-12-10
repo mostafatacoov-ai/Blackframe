@@ -22,13 +22,14 @@ import { EMPTY_TICKET, REQUEST_PRINT_FIELDS } from '@/lib/crm/print';
 import { sourcesFor } from '@/components/admin/requests/options';
 import { runAction } from '@/server/action';
 import { deleteActivities, logActivity } from '@/server/activities';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requireOwner, requireUser } from '@/server/auth/session';
 import { db, transaction, type Db } from '@/server/db';
 import { readForm } from '@/server/form';
-import { drainNotifications, latestAlert, parseExtra, queueAlert } from '@/server/notifications';
+import { drainNotifications, isAlertChannel, latestAlert, parseExtra, queueAlert } from '@/server/notifications';
 import { readTicket } from '@/server/projects';
 import { changeRequestStatus, convertRequest, type Conversion, type RequestRow } from '@/server/requests';
-import { getWhatsAppSettings, isWhatsAppReady } from '@/server/settings';
+import { getEmailSettings, getWhatsAppSettings, isEmailReady, isWhatsAppReady } from '@/server/settings';
 
 type Form = ReturnType<typeof readForm>;
 
@@ -350,15 +351,21 @@ export async function linkClient(_: ActionState | null, formData: FormData): Pro
 export async function resendAlert(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser();
-    const id = readForm(formData).id('id', 'Request', { required: true });
+    const f = readForm(formData);
+    const id = f.id('id', 'Request', { required: true });
+    const channel = f.raw('channel');
+    if (!isAlertChannel(channel)) return failure('Choose WhatsApp or email.');
     if (!id || !(await db.row('SELECT r.id FROM requests r WHERE r.id = ?', [id]))) return failure(GONE);
-    if (!isWhatsAppReady(await getWhatsAppSettings())) {
-      return failure(`WhatsApp alerts are not set up. ${user.role === 'owner' ? 'Do that' : 'An owner can do that'} in Settings.`);
+    const ready = channel === 'whatsapp' ? isWhatsAppReady(await getWhatsAppSettings()) : isEmailReady(await getEmailSettings());
+    if (!ready) {
+      return failure(
+        `${channel === 'whatsapp' ? 'WhatsApp' : 'Email'} alerts are not set up. ${hasPermission(user, 'settings') ? 'Do that' : 'An admin can do that'} in Settings.`
+      );
     }
 
     // One that is still waiting for its next try is brought forward, so that two don't go out.
-    const last = await latestAlert(id);
-    const alertId = last?.status === 'pending' ? last.id : (await queueAlert(id)).insertId;
+    const last = await latestAlert(id, channel);
+    const alertId = last?.status === 'pending' ? last.id : (await queueAlert(id, db, [channel]))[0];
     // A second ago, because the column has no milliseconds and MySQL rounds them up: "now" may not be due yet.
     await db.run("UPDATE notifications SET next_attempt_at = ? WHERE id = ? AND status = 'pending'", [
       new Date(Date.now() - 1000),
@@ -392,13 +399,14 @@ export async function convertToProject(_: ActionState | null, formData: FormData
     }
     const type = f.option('type', 'Service', SERVICE_TYPES);
     const area = areaOf(type);
+    if (!hasPermission(user, area)) return failure("You don't have permission for this section.");
     const project: Conversion['project'] = {
       name: f.text('projectName', `${AREAS[area].project} name`, { required: true, max: 200 }),
       type,
       print: area === 'printing' ? readTicket(f) : EMPTY_TICKET,
       deadline: f.dateTime('deadline', 'Deadline'),
       description: f.text('description', 'Description', { max: 8000 }),
-      money: user.role === 'owner' ? { budget: f.money('budget', 'Budget'), currency: f.currency() } : null,
+      money: hasPermission(user, 'finance') ? { budget: f.money('budget', 'Budget'), currency: f.currency() } : null,
     };
     if (f.invalid) return f.error();
 

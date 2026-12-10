@@ -4,14 +4,14 @@ import { SettingsHeader } from '@/components/admin/settings/SettingsHeader';
 import { Panel } from '@/components/admin/ui';
 import { CURRENCIES } from '@/lib/crm/constants';
 import { today } from '@/lib/crm/dates';
-import { requireOwner } from '@/server/auth/session';
+import { requirePermission } from '@/server/auth/session';
 import { getBusinessSettings } from '@/server/settings';
 import { saveBusiness } from './actions';
 
 export const metadata: Metadata = { title: 'Business' };
 
 export default async function BusinessPage() {
-  await requireOwner();
+  await requirePermission('settings');
   const business = await getBusinessSettings();
 
   return (

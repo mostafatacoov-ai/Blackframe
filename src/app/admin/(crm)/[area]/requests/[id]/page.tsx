@@ -39,7 +39,7 @@ import {
   type RequestDetail,
   type RequestTask,
 } from '@/server/requests';
-import { getWhatsAppSettings, isWhatsAppReady } from '@/server/settings';
+import { getEmailSettings, getWhatsAppSettings, isEmailReady, isWhatsAppReady } from '@/server/settings';
 import { deleteRequest, linkClient, setRequestStatus } from '../../../requests/actions';
 import { readArea, type RecordParams } from '../../area';
 
@@ -58,11 +58,13 @@ export default async function RequestPage({ params }: RecordParams) {
   // Its service was changed since the link was made.
   if (areaOf(request.type) !== area) redirect(requestHref(request));
 
-  const [tasks, users, alert, whatsapp, matches] = await Promise.all([
+  const [tasks, users, whatsappAlert, emailAlert, whatsapp, email, matches] = await Promise.all([
     requestTasks(id),
     userChoices(),
-    latestAlert(id),
+    latestAlert(id, 'whatsapp'),
+    latestAlert(id, 'email'),
     getWhatsAppSettings(),
+    getEmailSettings(),
     request.client_id ? [] : findMatchingClients(request),
   ]);
   const isOwner = user.role === 'owner';
@@ -110,7 +112,14 @@ export default async function RequestPage({ params }: RecordParams) {
           </Panel>
           <ClientPanel request={request} matches={matches} />
           <DetailsPanel request={request} />
-          <AlertStatus requestId={id} alert={alert} ready={isWhatsAppReady(whatsapp)} isOwner={isOwner} />
+          <AlertStatus
+            requestId={id}
+            channels={[
+              { channel: 'whatsapp', alert: whatsappAlert, ready: isWhatsAppReady(whatsapp) },
+              { channel: 'email', alert: emailAlert, ready: isEmailReady(email) },
+            ]}
+            isOwner={isOwner}
+          />
           {isOwner && (
             <ActionButton
               action={deleteRequest}
