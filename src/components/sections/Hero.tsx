@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowRight, Check, Frame, MousePointer2 } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
+import { offer24 } from '@/config/site';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 const MorphingParticles = dynamic(() => import('@/components/ui/MorphingParticles'), { ssr: false });
@@ -64,13 +65,24 @@ export function Hero({ dict }: { dict: Dictionary['hero'] }) {
       <div className="container-x grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
         {/* Copy */}
         <div className="lg:col-span-7">
-          <p className="chip animate-fade-up py-1.5 ps-2.5 text-[13px]">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-accent opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-accent" />
-            </span>
-            {dict.eyebrow}
-          </p>
+          <div className="flex animate-fade-up flex-wrap items-center gap-2.5">
+            <p className="chip py-1.5 ps-2.5 text-[13px]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-accent opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-accent" />
+              </span>
+              {dict.eyebrow}
+            </p>
+            {offer24.enabled && (
+              <a
+                href="#offer"
+                className="chip group border-brand-accent bg-brand-accent py-1.5 text-[13px] font-semibold text-black transition-colors hover:border-brand-accentHover hover:bg-brand-accentHover"
+              >
+                {dict.offer_chip}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+              </a>
+            )}
+          </div>
 
           <h1 className="mt-7 animate-fade-up font-display text-[2.6rem] font-bold leading-[1.06] tracking-tight text-white [animation-delay:80ms] sm:text-6xl lg:text-[4.1rem] xl:text-7xl">
             <span className="sr-only">{dict.sr_title}</span>

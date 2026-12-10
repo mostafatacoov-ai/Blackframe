@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------
+   CRM design tokens. The public site has its own stylesheet.
+---------------------------------------------------------------- */
+:root {
+  --font-sans-stack: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+  --font-display-stack: var(--font-space-grotesk), var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+  --crm-bg: #0a0a0d;
+  --crm-panel: #111114;
+  --crm-raised: #18181d;
+  --crm-line: rgba(255, 255, 255, 0.09);
+  --crm-series-1: #0ea5e9; /* money in */
+  --crm-series-2: #d97706; /* money out */
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--crm-bg);
+  font-family: var(--font-sans-stack);
+}
+
+:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #f59e0b;
+  color: #000;
+}
+
+@layer components {
+  .crm-panel {
+    @apply rounded-xl border border-[color:var(--crm-line)] bg-[color:var(--crm-panel)];
+  }
+
+  .crm-btn {
+    @apply inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .crm-btn-primary {
+    @apply crm-btn bg-amber-500 text-black hover:bg-amber-400;
+  }
+  .crm-btn-secondary {
+    @apply crm-btn border border-white/[0.14] bg-white/[0.04] text-zinc-100 hover:border-white/25 hover:bg-white/[0.08];
+  }
+  .crm-btn-ghost {
+    @apply crm-btn text-zinc-300 hover:bg-white/[0.07] hover:text-white;
+  }
+  .crm-btn-danger {
+    @apply crm-btn border border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20;
+  }
+  .crm-btn-whatsapp {
+    @apply crm-btn bg-[#25D366] text-black hover:bg-[#3be27a];
+  }
+  .crm-btn-icon {
+    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .crm-input {
+    @apply h-10 w-full rounded-lg border border-white/[0.14] bg-black/30 px-3 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors hover:border-white/25 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60;
+  }
+  textarea.crm-input {
+    @apply h-auto min-h-[6rem] py-2.5 leading-relaxed;
+  }
+  select.crm-input {
+    @apply cursor-pointer appearance-none bg-no-repeat pe-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+  }
+  select.crm-input option {
+    @apply bg-zinc-900 text-zinc-100;
+  }
+  .crm-input[aria-invalid='true'] {
+    @apply border-rose-500/70 focus:border-rose-500 focus:ring-rose-500/20;
+  }
+
+  .crm-label {
+    @apply mb-1.5 block text-[13px] font-medium text-zinc-300;
+  }
+
+  .crm-link {
+    @apply font-medium text-amber-400 underline-offset-4 hover:text-amber-300 hover:underline;
+  }
+
+  .crm-table {
+    @apply w-full border-collapse text-start text-sm;
+  }
+  .crm-table th {
+    @apply whitespace-nowrap border-b border-[color:var(--crm-line)] px-4 py-2.5 text-start text-xs font-medium text-zinc-400;
+  }
+  .crm-table td {
+    @apply border-b border-white/[0.05] px-4 py-3 align-middle text-zinc-200;
+  }
+  .crm-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .crm-table tbody tr {
+    @apply transition-colors hover:bg-white/[0.025];
+  }
+  .crm-table .num {
+    @apply text-end tabular-nums;
+  }
+  /* Arabic names keep their reading direction but stay in line with the column. */
+  .crm-table td:not(.num) [dir='auto'],
+  .crm-table td:not(.num)[dir='auto'] {
+    @apply text-left;
+  }
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes crm-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2c2c33;
+  border-radius: 999px;
+  border: 2px solid var(--crm-bg);
+}
+
+/* Invoices print as a clean white page: see .invoice-sheet in the invoice view. */
+@media print {
+  html {
+    color-scheme: light;
+  }
+  body {
+    background: #fff;
+  }
+  .crm-no-print {
+    display: none !important;
+  }
+}

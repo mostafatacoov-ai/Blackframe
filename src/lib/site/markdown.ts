@@ -1,0 +1,133 @@
+import type { Dictionary } from '@/i18n/dictionaries';
+import { markdownPath, pagePath, sitePage, sitePages, type PageId } from '@/config/pages';
+import { offer24, siteConfig, whatsappLink, type Locale } from '@/config/site';
+import { projects } from '@/data/projects';
+import { homeQuestions, type Question } from './faq';
+import { pageTexts } from './metadata';
+
+/** The pages as Markdown, for AI assistants and other programs that read text instead of layouts. */
+
+const absolute = (path: string) => `${siteConfig.url}${path}`;
+const list = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
+const numbered = (items: string[]) => items.map((item, i) => `${i + 1}. ${item}`).join('\n');
+const link = (text: string, url: string) => `[${text}](${url})`;
+const questions = (items: Question[]) => items.map(({ q, a }) => `### ${q}\n\n${a}`).join('\n\n');
+
+const join = (parts: Array<string | false>) => `${parts.filter(Boolean).join('\n\n')}\n`;
+
+function contact(lang: Locale, dict: Dictionary): string {
+  const wa = whatsappLink();
+  return [
+    `## ${dict.navbar.contact}`,
+    '',
+    `- ${dict.contact.email_label}: ${siteConfig.email}`,
+    `- ${dict.contact.phone_label}: ${siteConfig.phoneDisplay}${wa && ` (${wa})`}`,
+    `- ${dict.contact.form_title}: ${absolute(pagePath(lang, 'home'))}#contact`,
+    `- ${dict.contact.location_label}: ${dict.contact.location}. ${dict.contact.location_note}`,
+  ].join('\n');
+}
+
+const header = (title: string, lang: Locale, id: PageId) =>
+  `# ${title}\n\n${absolute(pagePath(lang, id))}`;
+
+function home(lang: Locale, dict: Dictionary): string {
+  return join([
+    header(siteConfig.name, lang, 'home'),
+    `> ${dict.meta.description}`,
+    `${dict.about.p1}\n\n${dict.about.p2}`,
+    offer24.enabled &&
+      `## ${dict.offer.eyebrow}\n\n${dict.offer.title_ask} ${dict.offer.title_receive} ${dict.offer.subtitle}\n\n${dict.offer.clock_text}\n\n${link(dict.offer_page.crumb, absolute(pagePath(lang, 'offer')))}`,
+    `## ${dict.navbar.services}`,
+    dict.services.items
+      .map((item) => `### ${item.title}\n\n${item.description}\n\n${list(item.points)}`)
+      .join('\n\n'),
+    link(dict.printing_page.crumb, absolute(pagePath(lang, 'printing'))),
+    `## ${dict.work.title}`,
+    projects
+      .map((project) => {
+        const { industry, summary } = project.content[lang];
+        return `- ${link(project.name, project.url)} (${industry}, ${dict.work.markets[project.market]}): ${summary}`;
+      })
+      .join('\n'),
+    `## ${dict.process.title}`,
+    numbered(dict.process.steps.map((step) => `**${step.title}**: ${step.description}`)),
+    `## ${dict.faq.eyebrow}`,
+    questions(homeQuestions(lang, dict)),
+    contact(lang, dict),
+  ]);
+}
+
+const fit = (page: Dictionary['printing_page']['fit']) =>
+  `## ${page.title}\n\n${page.text}\n\n**${page.yes_title}**\n\n${list(page.yes)}\n\n**${page.no_title}**\n\n${list(page.no)}\n\n${page.note}`;
+
+const checklist = (page: Dictionary['printing_page']['list']) =>
+  `## ${page.title}\n\n${page.text}\n\n${list(page.items.map((item) => `**${item.title}**: ${item.text}`))}`;
+
+function printing(lang: Locale, dict: Dictionary): string {
+  const { printing: section, printing_page: page } = dict;
+  return join([
+    header(page.title, lang, 'printing'),
+    `${page.p1}\n\n${section.p2}`,
+    `## ${section.like_title}\n\n${list(section.like_items.map((item) => `**${item.title}**: ${item.text}`))}`,
+    `## ${section.uses_title}\n\n${list(section.uses)}`,
+    `## ${section.steps_title}\n\n${numbered(section.steps.map((step) => `**${step.title}**: ${step.text}`))}`,
+    fit(page.fit),
+    checklist(page.list),
+    `## ${page.faq_title}\n\n${questions(page.faq)}`,
+    contact(lang, dict),
+  ]);
+}
+
+function offer(lang: Locale, dict: Dictionary): string {
+  const { offer: section, offer_page: page } = dict;
+  return join([
+    header(`${section.title_ask} ${section.title_receive}`, lang, 'offer'),
+    section.subtitle,
+    `## ${section.send_title}\n\n${list(section.send_items)}`,
+    `## ${section.clock_title}\n\n${section.clock_text}`,
+    `## ${section.get_title}\n\n${list(section.get_items)}`,
+    `## ${section.plan_label}\n\n${numbered(section.phases.map((phase) => `**${phase.title}**: ${phase.text}`))}`,
+    fit(page.fit),
+    checklist(page.list),
+    `## ${page.faq_title}\n\n${questions(page.faq)}`,
+    contact(lang, dict),
+  ]);
+}
+
+function privacy(lang: Locale, dict: Dictionary): string {
+  const { privacy: page } = dict;
+  return join([
+    header(page.title, lang, 'privacy'),
+    `${page.intro}\n\n${page.updated} ${sitePage('privacy').updated}`,
+    ...page.sections.map((s) => `## ${s.title}\n\n${s.text.replace('{email}', siteConfig.email)}`),
+  ]);
+}
+
+const RENDER: Record<PageId, (lang: Locale, dict: Dictionary) => string> = { home, printing, offer, privacy };
+
+export const pageMarkdown = (lang: Locale, dict: Dictionary, id: PageId) => RENDER[id](lang, dict);
+
+/** https://llmstxt.org: a short guide to the site for AI assistants. */
+export function llmsTxt(en: Dictionary, ar: Dictionary): string {
+  const entries = (lang: Locale, dict: Dictionary) =>
+    sitePages
+      .map(({ id }) => `- ${link(pageTexts(dict, id).title, absolute(markdownPath(lang, id)))}: ${pageTexts(dict, id).description}`)
+      .join('\n');
+
+  return join([
+    `# ${siteConfig.name}`,
+    `> ${en.meta.description}`,
+    list([
+      `Based in: ${en.contact.location}. ${en.contact.location_note}.`,
+      `Services: ${en.services.items.map((item) => item.title).join('; ')}.`,
+      `Languages: Arabic and English.`,
+      offer24.enabled && `24-hour website: ${en.offer.subtitle} ${en.offer.clock_text}`,
+      `Contact: ${siteConfig.email}, ${siteConfig.phoneDisplay} (phone and WhatsApp), or the form at ${absolute('/en#contact')}`,
+    ].filter((line) => typeof line === 'string')),
+    `## Pages in English\n\n${entries('en', en)}`,
+    `## Pages in Arabic\n\n${entries('ar', ar)}`,
+    `## Portfolio\n\n${projects
+      .map((p) => `- ${link(p.name, p.url)}: ${p.content.en.summary}`)
+      .join('\n')}`,
+  ]);
+}

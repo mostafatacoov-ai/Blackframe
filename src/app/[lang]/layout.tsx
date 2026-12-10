@@ -6,7 +6,7 @@ import { Footer } from '@/components/layout/Footer';
 import { FloatingWhatsApp } from '@/components/ui/FloatingWhatsApp';
 import { RevealObserver } from '@/components/ui/RevealObserver';
 import { getDictionary } from '@/i18n/dictionaries';
-import { defaultLocale, isLocale, locales, siteConfig, type Locale } from '@/config/site';
+import { locales, resolveLocale, siteConfig } from '@/config/site';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk', display: 'swap' });
@@ -23,38 +23,14 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-const resolveLocale = (lang: string): Locale => (isLocale(lang) ? lang : defaultLocale);
+type Params = Promise<{ lang: string }>;
 
-export async function generateMetadata({ params }: { params: { lang: string } }): Promise<Metadata> {
-  const lang = resolveLocale(params.lang);
-  const dict = await getDictionary(lang);
-
-  return {
-    metadataBase: new URL(siteConfig.url),
-    title: dict.meta.title,
-    description: dict.meta.description,
-    keywords: dict.meta.keywords,
-    alternates: {
-      canonical: `/${lang}`,
-      languages: { en: '/en', ar: '/ar', 'x-default': '/en' },
-    },
-    openGraph: {
-      title: dict.meta.title,
-      description: dict.meta.description,
-      url: `/${lang}`,
-      siteName: siteConfig.name,
-      locale: dict.meta.og_locale,
-      type: 'website',
-      images: [{ url: '/images/studio.jpg', width: 1024, height: 558, alt: siteConfig.name }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: dict.meta.title,
-      description: dict.meta.description,
-      images: ['/images/studio.jpg'],
-    },
-  };
-}
+/** Each page adds its own title, description and language links (see lib/site/metadata.ts). */
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
+  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+};
 
 export const viewport: Viewport = {
   themeColor: '#07070a',
@@ -66,14 +42,19 @@ export default async function RootLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { lang: string };
+  params: Params;
 }) {
-  const lang = resolveLocale(params.lang);
+  const lang = resolveLocale((await params).lang);
   const dict = await getDictionary(lang);
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <html lang={lang} dir={dir} className={`${inter.variable} ${grotesk.variable} ${arabic.variable}`}>
+    <html
+      lang={lang}
+      dir={dir}
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${grotesk.variable} ${arabic.variable}`}
+    >
       <body className="min-h-screen bg-background text-zinc-100 antialiased">
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

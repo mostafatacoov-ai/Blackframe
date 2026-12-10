@@ -8,6 +8,9 @@ export const defaultLocale: Locale = 'en';
 export const isLocale = (value: string): value is Locale =>
   (locales as readonly string[]).includes(value);
 
+/** For the `[lang]` part of an address. */
+export const resolveLocale = (value: string): Locale => (isLocale(value) ? value : defaultLocale);
+
 export const siteConfig = {
   name: 'Black Frame',
   url: 'https://blackframe.group',
@@ -24,6 +27,11 @@ export const siteConfig = {
     behance: '',
   },
 } as const;
+
+/** The "website in 24 hours" offer. Set `enabled` to false to take it off the site. */
+export const offer24 = {
+  enabled: true,
+} as { enabled: boolean };
 
 export const whatsappLink = (message?: string) =>
   siteConfig.whatsapp

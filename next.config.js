@@ -1,9 +1,81 @@
+/** Sent with every page. */
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
+];
+
+/**
+ * Pages of the public site. Next would let shared caches keep them for a year, but Hostinger's CDN ignores
+ * `Vary: RSC`: it stored the router's data under the page's address and served that to visitors and crawlers.
+ * It would also keep showing old pages after a deployment. Scripts, styles and images are still cached.
+ */
+const pageHeaders = [{ key: 'Cache-Control', value: 'private, no-cache' }];
+
+/** Files for crawlers. Without this, the CDN would keep old versions for up to a year. */
+const crawlerHeaders = [{ key: 'Cache-Control', value: 'public, max-age=3600' }];
+
+/** The CRM holds client and financial data: no framing, indexing, caching or leaking of URLs. */
+const adminHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+  { key: 'Referrer-Policy', value: 'same-origin' },
+  { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  poweredByHeader: false,
   images: {
     unoptimized: true,
+  },
+  serverExternalPackages: ['mysql2'],
+  experimental: {
+    // One "page not found" for addresses outside every layout (src/app/global-not-found.tsx).
+    globalNotFound: true,
+    serverActions: {
+      // The CDN in front of the app may forward a different host name than the one in the address bar.
+      allowedOrigins: ['blackframe.group', 'www.blackframe.group'],
+    },
+  },
+  async redirects() {
+    return [
+      // One address for search engines, and one sign-in for the CRM.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.blackframe.group' }],
+        destination: 'https://blackframe.group/:path*',
+        permanent: true,
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      // Every page also exists as Markdown, for AI assistants.
+      { source: '/:lang(en|ar).md', destination: '/api/markdown/:lang' },
+      { source: '/:lang(en|ar)/:slug.md', destination: '/api/markdown/:lang/:slug' },
+    ];
+  },
+  async headers() {
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/:lang(en|ar)/:path*', headers: pageHeaders },
+      { source: '/:file(robots.txt|sitemap.xml|llms.txt)', headers: crawlerHeaders },
+      { source: '/admin', headers: adminHeaders },
+      { source: '/admin/:path*', headers: adminHeaders },
+    ];
   },
 };
 

@@ -15,7 +15,26 @@ export function ServiceArt({ id }: { id: string }) {
 
 const line = 'h-1.5 rounded-full bg-white/15';
 
-const art: Record<string, JSX.Element> = {
+/** Half the width of the 3D printed lattice at a height: narrow at the plate, wider towards the resin. */
+const latticeWidth = (y: number) => 30 + Math.sin(((y - 34) / 110) * 2.3) * 24;
+
+/** Its strands, waving one way on the front and the other way on the back. */
+const latticeStrands = (wave: number) =>
+  [-1, -0.6, -0.2, 0.2, 0.6, 1]
+    .map((i) => {
+      const points = Array.from({ length: 33 }, (_, k) => {
+        const y = 35 + k * 3.4;
+        return `${(120 + i * latticeWidth(y) + Math.sin(y * 0.15) * wave).toFixed(1)} ${y.toFixed(1)}`;
+      });
+      return `M${points.join('L')}`;
+    })
+    .join('');
+
+const latticeJoints = [58, 79, 100, 121]
+  .map((y) => `M${(120 - latticeWidth(y)).toFixed(1)} ${y}Q120 ${y + 11} ${(120 + latticeWidth(y)).toFixed(1)} ${y}`)
+  .join('');
+
+const art: Record<string, React.JSX.Element> = {
   website: (
     <div className="absolute inset-x-6 top-6 bottom-0 rounded-t-xl border border-b-0 border-white/10 bg-zinc-950 transition-transform duration-500 group-hover:-translate-y-2">
       <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
@@ -118,6 +137,36 @@ const art: Record<string, JSX.Element> = {
         ))}
       </div>
     </div>
+  ),
+  print3d: (
+    <svg viewBox="0 0 240 160" className="absolute inset-0 h-full w-full">
+      <defs>
+        <clipPath id="print-art-vat">
+          <rect width="240" height="128" />
+        </clipPath>
+        <linearGradient id="print-art-resin" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="128">
+          <stop offset="0" stopColor="#d98206" />
+          <stop offset="0.7" stopColor="#fbbf24" />
+          <stop offset="1" stopColor="#e0f2fe" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="120" cy="128" rx="78" ry="9" fill="#38bdf8" className="opacity-30 transition-opacity duration-700 group-hover:opacity-70" />
+      <g clipPath="url(#print-art-vat)">
+        <g className="transition-transform duration-700 group-hover:-translate-y-3">
+          <path d="M112 -20h16V22h-16z" fill="#3f3f46" />
+          <rect x="72" y="18" width="96" height="9" rx="2.5" fill="#a1a1aa" />
+          <rect x="84" y="31" width="72" height="7" rx="3.5" fill="#d98206" />
+          <path d="M92 27v4M106 27v4M120 27v4M134 27v4M148 27v4" stroke="#d98206" strokeWidth="2" />
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d={latticeStrands(-5)} stroke="#7a4304" strokeWidth="4" />
+            <path d={latticeJoints} stroke="#a8610a" strokeWidth="3.5" />
+            <path d={latticeStrands(5)} stroke="url(#print-art-resin)" strokeWidth="4.5" />
+          </g>
+        </g>
+      </g>
+      <path d="M34 128h172" stroke="#38bdf8" strokeWidth="1.5" className="opacity-70 transition-opacity duration-700 group-hover:opacity-100" />
+      <path d="M30 122v22a6 6 0 0 0 6 6H204a6 6 0 0 0 6-6V122" fill="#f59e0b" fillOpacity="0.12" stroke="#52525b" strokeWidth="2" />
+    </svg>
   ),
   support: (
     <div className="absolute inset-0">

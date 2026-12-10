@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { siteConfig, whatsappLink, type Locale } from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
+import { SectionLink } from '@/components/ui/SectionLink';
 import { WhatsAppIcon } from '@/components/ui/icons';
 
-const SECTIONS = ['services', 'work', 'about', 'process', 'contact'] as const;
+const SECTIONS = ['services', 'work', 'printing', 'about', 'process', 'contact'] as const;
 
 interface NavbarProps {
   lang: Locale;
@@ -20,6 +23,7 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
   const progressRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
   const otherLang: Locale = lang === 'en' ? 'ar' : 'en';
   const wa = whatsappLink(common.whatsapp_message);
 
@@ -44,8 +48,10 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
     };
   }, []);
 
-  // Highlight the section currently in view.
+  // Highlight the section currently in view. The menu stays when another page opens, so it looks again then.
   useEffect(() => {
+    setActive('');
+    setOpen(false);
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -54,12 +60,13 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
       },
       { rootMargin: '-45% 0px -50% 0px' }
     );
-    SECTIONS.forEach((id) => {
+    // The offer has no menu entry, but switching language there should still return to it.
+    ['offer', ...SECTIONS].forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   // Mobile menu: lock scroll, close on Escape or when resizing to desktop.
   useEffect(() => {
@@ -77,8 +84,11 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
     };
   }, [open]);
 
-  // Switching language keeps the visitor on the same section.
-  const switchHref = `/${otherLang}${active ? `#${active}` : ''}`;
+  // Switching language keeps the visitor on the same page and section.
+  const switchHref = `/${otherLang}${pathname.replace(/^\/[^/]+/, '')}${active ? `#${active}` : ''}`;
+
+  // Right away: the page can't scroll to the section while the menu locks it.
+  const closeMenu = () => flushSync(() => setOpen(false));
 
   return (
     <header
@@ -98,15 +108,16 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
           <ul className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 backdrop-blur">
             {SECTIONS.map((id) => (
               <li key={id}>
-                <a
-                  href={`#${id}`}
+                <SectionLink
+                  lang={lang}
+                  id={id}
                   aria-current={active === id ? 'true' : undefined}
                   className={`block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                     active === id ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   {nav[id]}
-                </a>
+                </SectionLink>
               </li>
             ))}
           </ul>
@@ -120,12 +131,13 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
             aria-label={common.switch_lang}
             className="grid h-10 min-w-10 place-items-center rounded-full border border-white/10 px-3 text-sm font-semibold text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
           >
-            <span className="hidden sm:inline">{common.lang_name}</span>
-            <span className="sm:hidden">{common.lang_short}</span>
+            {/* Named in the other language, so it needs that language's typeface. */}
+            <span className={`hidden sm:inline ${otherLang === 'ar' ? 'font-arabic' : ''}`}>{common.lang_name}</span>
+            <span className={`sm:hidden ${otherLang === 'ar' ? 'font-arabic' : ''}`}>{common.lang_short}</span>
           </a>
-          <a href="#contact" className="btn-primary hidden px-5 py-2.5 lg:inline-flex">
+          <SectionLink lang={lang} id="contact" className="btn-primary hidden px-5 py-2.5 lg:inline-flex">
             {nav.start_project}
-          </a>
+          </SectionLink>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -158,22 +170,23 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
           <ul className="space-y-1">
             {SECTIONS.map((id, i) => (
               <li key={id} className="animate-fade-up" style={{ animationDelay: `${i * 50}ms` }}>
-                <a
-                  href={`#${id}`}
-                  onClick={() => setOpen(false)}
+                <SectionLink
+                  lang={lang}
+                  id={id}
+                  onClick={closeMenu}
                   className="flex items-baseline gap-4 border-b border-white/[0.06] py-4 font-display text-3xl font-semibold text-white"
                 >
                   <span className="font-mono text-xs text-brand-accent">0{i + 1}</span>
                   {nav[id]}
-                </a>
+                </SectionLink>
               </li>
             ))}
           </ul>
           <div className="mt-auto space-y-3 pt-10">
-            <a href="#contact" onClick={() => setOpen(false)} className="btn-primary w-full">
+            <SectionLink lang={lang} id="contact" onClick={closeMenu} className="btn-primary w-full">
               {nav.start_project}
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-            </a>
+            </SectionLink>
             {wa && (
               <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-whatsapp w-full">
                 <WhatsAppIcon className="h-5 w-5" />

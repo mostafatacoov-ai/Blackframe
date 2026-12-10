@@ -1,0 +1,177 @@
+import type { Dictionary } from '@/i18n/dictionaries';
+import { pagePath, sitePage, type PageId } from '@/config/pages';
+import { siteConfig, type Locale } from '@/config/site';
+import { projects } from '@/data/projects';
+import type { Question } from './faq';
+import { pageTexts, shareImage } from './metadata';
+
+/**
+ * Structured data (schema.org) for search engines and AI assistants.
+ * Only facts that are also visible on the site: no ratings, prices or addresses that don't exist.
+ */
+
+type Node = Record<string, unknown>;
+
+const absolute = (path: string) => `${siteConfig.url}${path}`;
+const ORGANIZATION = { '@id': `${siteConfig.url}/#organization` };
+const WEBSITE = { '@id': `${siteConfig.url}/#website` };
+const pageUrl = (lang: Locale, id: PageId) => absolute(pagePath(lang, id));
+
+const AREAS = [
+  { '@type': 'Country', name: 'Egypt' },
+  { '@type': 'Country', name: 'Saudi Arabia' },
+];
+
+function organization(lang: Locale, dict: Dictionary): Node {
+  const profiles = Object.values(siteConfig.social).filter(Boolean);
+  return {
+    '@type': 'ProfessionalService',
+    ...ORGANIZATION,
+    name: siteConfig.name,
+    alternateName: 'بلاك فريم',
+    url: siteConfig.url,
+    logo: { '@type': 'ImageObject', url: absolute('/images/logo.png'), width: 380, height: 391 },
+    image: absolute(shareImage(lang, 'home')),
+    description: dict.meta.description,
+    email: siteConfig.email,
+    telephone: siteConfig.phoneHref.replace('tel:', ''),
+    address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+    areaServed: AREAS,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: siteConfig.email,
+      telephone: siteConfig.phoneHref.replace('tel:', ''),
+      availableLanguage: ['ar', 'en'],
+    },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: dict.navbar.services,
+      itemListElement: dict.services.items.map((item) => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: item.title,
+          description: item.description,
+          ...(item.id === 'print3d' && { url: pageUrl(lang, 'printing') }),
+        },
+      })),
+    },
+    ...(profiles.length > 0 && { sameAs: profiles }),
+  };
+}
+
+const website = (): Node => ({
+  '@type': 'WebSite',
+  ...WEBSITE,
+  name: siteConfig.name,
+  alternateName: 'بلاك فريم',
+  url: siteConfig.url,
+  inLanguage: ['en', 'ar'],
+  publisher: ORGANIZATION,
+});
+
+function webPage(lang: Locale, dict: Dictionary, id: PageId, extra: Node = {}): Node {
+  const url = pageUrl(lang, id);
+  const { title, description } = pageTexts(dict, id);
+  return {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: lang,
+    isPartOf: WEBSITE,
+    dateModified: sitePage(id).updated,
+    primaryImageOfPage: { '@type': 'ImageObject', url: absolute(shareImage(lang, id)), width: 1200, height: 630 },
+    ...extra,
+  };
+}
+
+const faqPage = (lang: Locale, id: PageId, questions: Question[]): Node => ({
+  '@type': 'FAQPage',
+  '@id': `${pageUrl(lang, id)}#faq`,
+  inLanguage: lang,
+  isPartOf: { '@id': `${pageUrl(lang, id)}#webpage` },
+  mainEntity: questions.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+});
+
+const breadcrumb = (lang: Locale, dict: Dictionary, id: PageId, name: string): Node => ({
+  '@type': 'BreadcrumbList',
+  '@id': `${pageUrl(lang, id)}#breadcrumb`,
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: dict.common.home, item: pageUrl(lang, 'home') },
+    { '@type': 'ListItem', position: 2, name, item: pageUrl(lang, id) },
+  ],
+});
+
+const graph = (...nodes: Node[]): Node => ({ '@context': 'https://schema.org', '@graph': nodes });
+
+export const homeGraph = (lang: Locale, dict: Dictionary, questions: Question[]): Node =>
+  graph(
+    organization(lang, dict),
+    website(),
+    webPage(lang, dict, 'home', { about: ORGANIZATION }),
+    {
+      '@type': 'ItemList',
+      '@id': `${pageUrl(lang, 'home')}#work`,
+      name: dict.work.title,
+      itemListElement: projects.map((project, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'CreativeWork',
+          name: project.name,
+          url: project.url,
+          description: project.content[lang].summary,
+          image: absolute(project.images.cover),
+          creator: ORGANIZATION,
+        },
+      })),
+    },
+    faqPage(lang, 'home', questions)
+  );
+
+/** A page about one service. */
+export function serviceGraph(
+  lang: Locale,
+  dict: Dictionary,
+  id: 'printing' | 'offer',
+  service: { name: string; type: string; description: string; crumb: string },
+  questions: Question[]
+): Node {
+  const url = pageUrl(lang, id);
+  return graph(
+    organization(lang, dict),
+    website(),
+    webPage(lang, dict, id, {
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+      mainEntity: { '@id': `${url}#service` },
+    }),
+    breadcrumb(lang, dict, id, service.crumb),
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: service.name,
+      serviceType: service.type,
+      description: service.description,
+      url,
+      provider: ORGANIZATION,
+      areaServed: AREAS,
+      image: absolute(shareImage(lang, id)),
+    },
+    faqPage(lang, id, questions)
+  );
+}
+
+export const privacyGraph = (lang: Locale, dict: Dictionary): Node =>
+  graph(
+    organization(lang, dict),
+    website(),
+    webPage(lang, dict, 'privacy', { breadcrumb: { '@id': `${pageUrl(lang, 'privacy')}#breadcrumb` } }),
+    breadcrumb(lang, dict, 'privacy', dict.privacy.crumb)
+  );

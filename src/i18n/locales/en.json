@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Black Frame | Web Development & App Studio",
-    "description": "Black Frame designs and builds fast, bilingual websites, online stores, web platforms and mobile apps for businesses in Saudi Arabia, Egypt and beyond.",
+    "title": "Web & App Development, Egypt & Saudi Arabia | Black Frame",
+    "description": "Black Frame designs and builds fast, bilingual websites, online stores, web platforms and mobile apps in Saudi Arabia, Egypt and beyond, plus resin 3D printing.",
     "keywords": [
       "Black Frame",
       "web development",
@@ -12,7 +12,9 @@
       "UI/UX design",
       "Arabic website development",
       "web development Saudi Arabia",
-      "web development Egypt"
+      "web development Egypt",
+      "resin 3D printing",
+      "3D printing Egypt"
     ],
     "og_locale": "en_US"
   },
@@ -24,11 +26,13 @@
     "lang_short": "ع",
     "lang_name": "العربية",
     "whatsapp": "Chat on WhatsApp",
-    "whatsapp_message": "Hi Black Frame, I'd like to discuss a project."
+    "whatsapp_message": "Hi Black Frame, I'd like to discuss a project.",
+    "home": "Home"
   },
   "navbar": {
     "services": "Services",
     "work": "Work",
+    "printing": "3D printing",
     "about": "About",
     "process": "Process",
     "contact": "Contact",
@@ -36,6 +40,7 @@
   },
   "hero": {
     "eyebrow": "Web development & applications studio",
+    "offer_chip": "Get your website within 24 hours",
     "title_before": "We build",
     "rotating": ["websites", "online stores", "web platforms", "mobile apps"],
     "title_after": "that move your business forward.",
@@ -50,6 +55,61 @@
   },
   "clients": {
     "label": "Brands we've designed & built for"
+  },
+  "offer": {
+    "eyebrow": "The 24-hour website",
+    "title_ask": "Ask for your website now.",
+    "title_receive": "Receive it within 24 hours.",
+    "subtitle": "A focused website of a few pages, designed, built and put online in one day.",
+    "live_before": "Start now and it's live by",
+    "live_format": "{day}, {time}",
+    "live_fallback": "this time tomorrow",
+    "live_note": "Your local time, if the brief and the content are ready now.",
+    "btn_form": "Ask for my website",
+    "btn_whatsapp": "Ask on WhatsApp",
+    "whatsapp_message": "Hi Black Frame, I'd like a website with the 24-hour offer.",
+    "plan_label": "How the 24 hours are planned",
+    "phases": [
+      {
+        "id": "brief",
+        "title": "Brief",
+        "text": "We confirm the brief with you and check that the content is complete. The clock starts here."
+      },
+      {
+        "id": "design",
+        "title": "Design",
+        "text": "Page layout, colours and type that suit your brand."
+      },
+      {
+        "id": "build",
+        "title": "Build",
+        "text": "We code the pages for phones, tablets and desktops."
+      },
+      {
+        "id": "content",
+        "title": "Content",
+        "text": "Your texts and photos go in, and we connect the contact form and the WhatsApp button."
+      },
+      {
+        "id": "launch",
+        "title": "Launch",
+        "text": "One last check on real screens, then your website goes online."
+      }
+    ],
+    "send_title": "What we need from you",
+    "send_items": ["Your logo", "The texts for your pages", "Your photos", "Your domain, if you have one"],
+    "clock_title": "Then the 24 hours start",
+    "clock_text": "The 24 hours start when we have confirmed the brief with you and received your content. Nothing is counted before that.",
+    "get_title": "What you receive",
+    "get_items": [
+      "A focused website of a few pages",
+      "A layout that works on phones, tablets and desktops",
+      "Arabic or English",
+      "A contact form and a WhatsApp button",
+      "Online on your domain, or on a temporary link until you have one"
+    ],
+    "larger_text": "Planning an online store, a platform or an app? Those are larger projects, so we plan and quote them separately.",
+    "larger_link": "Tell us about yours"
   },
   "services": {
     "eyebrow": "What we build",
@@ -92,8 +152,15 @@
         "title": "Hosting, support & growth",
         "description": "We keep your product fast, secure and improving after launch, with hosting, maintenance and SEO.",
         "points": ["Hosting & monitoring", "Updates & security", "Speed & SEO optimisation"]
+      },
+      {
+        "id": "print3d",
+        "title": "Resin 3D printing",
+        "description": "The workshop side of the studio: detailed and difficult models, printed in resin from your file or from an idea.",
+        "points": ["Fine detail & thin walls", "Prototypes, models & parts", "Printability check before the quote"]
       }
-    ]
+    ],
+    "print3d_link": "See how it works"
   },
   "work": {
     "eyebrow": "Selected work",
@@ -116,11 +183,62 @@
     "next_text": "Tell us what you want to build, and we'll show you how we'd approach it.",
     "next_btn": "Start your project"
   },
+  "printing": {
+    "eyebrow": "Resin 3D printing",
+    "title": "Bring us the difficult one",
+    "p1": "Some shapes are hard to make any other way: very fine detail, thin walls, channels that run through the inside of a part. We have a resin 3D printer, and these are the requests we like most.",
+    "p2": "Send us the 3D file, or only an idea, a sketch or a photo. We check whether it can be printed and come back to you with a quote.",
+    "files_label": "You can send",
+    "files_other": "a sketch or a photo",
+    "btn_form": "Request a 3D print",
+    "btn_whatsapp": "Send it on WhatsApp",
+    "whatsapp_message": "Hi Black Frame, I'd like to ask about a 3D print.",
+    "scene_label": "Illustration of a resin 3D printer: an amber lattice is pulled up out of the vat, layer by layer.",
+    "pause": "Pause the animation",
+    "play": "Play the animation",
+    "like_title": "Difficult things we like",
+    "like_items": [
+      { "id": "detail", "title": "Fine detail", "text": "Textures, patterns and crisp edges." },
+      { "id": "walls", "title": "Thin walls", "text": "Shells, covers and light structures." },
+      { "id": "organic", "title": "Organic shapes", "text": "Curves with no flat side to rest on." },
+      { "id": "channels", "title": "Internal channels", "text": "Paths that run through the inside." },
+      { "id": "text", "title": "Small text", "text": "Raised or engraved, Arabic included." },
+      { "id": "miniature", "title": "Miniatures", "text": "Figures, characters and scale models." }
+    ],
+    "uses_title": "Also a good fit for",
+    "uses": [
+      "Prototypes",
+      "Product mock-ups",
+      "Architectural models",
+      "Jewellery models",
+      "Dental-style display models",
+      "Replacement parts"
+    ],
+    "steps_title": "How it works",
+    "steps": [
+      {
+        "title": "Send the file or the idea",
+        "text": "STL, OBJ, 3MF or STEP. No file? A sketch, a photo or a description is enough to start."
+      },
+      {
+        "title": "We check it",
+        "text": "We study the shape, tell you what can be printed and what should change, and send you a quote."
+      },
+      {
+        "title": "We print and cure it",
+        "text": "The object is built layer by layer from liquid resin, then washed and cured under UV light."
+      },
+      {
+        "title": "You receive it",
+        "text": "We agree with you how it gets to you as part of the quote, before we print."
+      }
+    ]
+  },
   "about": {
     "eyebrow": "About us",
     "title": "A digital studio for ambitious brands",
     "p1": "Black Frame is a web development and applications studio. We help companies turn ideas into fast, beautiful digital products, from corporate websites and online stores to custom platforms and mobile apps.",
-    "p2": "Strategy, UI/UX design and modern engineering sit under one roof, so your brand, your users and your technology move in the same direction, with one team accountable from kickoff to launch.",
+    "p2": "Strategy, UI/UX design and modern engineering sit under one roof, so your brand, your users and your technology move in the same direction, with one team accountable from kickoff to launch. We also have a resin 3D printer, for prototypes, models and parts with demanding detail.",
     "image_alt": "The Black Frame team designing and developing digital products",
     "stat_projects_label": "Live projects in our portfolio",
     "stat_markets_value": "KSA · EG",
@@ -221,31 +339,297 @@
       "webapp": "Web app / platform",
       "mobile": "Mobile app",
       "uiux": "UI/UX design",
+      "print3d": "3D printing",
       "other": "Something else"
     },
+    "offer_title": "Website in 24 hours",
+    "offer_text": "The 24 hours start when we have confirmed the brief with you and received your content: logo, texts and photos.",
+    "print_file_label": "Link to the 3D file",
+    "print_file_placeholder": "Google Drive, Dropbox, WeTransfer…",
+    "print_quantity_label": "Quantity",
+    "print_size_label": "Size",
+    "print_size_placeholder": "12 × 8 × 5 cm",
+    "print_hint": "No link? Send us the file, a sketch or a photo",
+    "print_hint_link": "on WhatsApp",
     "details_label": "Project details",
     "details_placeholder": "Goals, key features, timeline, links to sites you like…",
+    "details_placeholder_offer": "What your business does, the pages you need, websites you like…",
+    "details_placeholder_print": "What it is, what it's for and which details matter most…",
     "errors": {
       "name": "Please enter your name.",
       "email": "Please enter a valid email address.",
+      "phone": "Please enter a valid phone number.",
+      "phone_offer": "We need your phone number for the 24-hour offer, so we can confirm the brief with you.",
       "details": "Please tell us a little about your project.",
+      "missing": "Something is missing. Please check your name, your email and the details.",
+      "rate_limited": "We've had several requests from your connection in a short time. Please wait a few minutes and try again, or email us directly.",
       "too_long": "That message is a bit long. Please shorten it and try again.",
       "server": "Something went wrong on our side. Please try again or email us directly.",
       "network": "We couldn't reach the server. Please check your connection or email us directly."
     },
     "submit": "Send inquiry",
     "submitting": "Sending…",
+    "privacy_note": "We use your details to answer your request.",
+    "privacy_link": "Privacy",
     "success_title": "Thank you! We've received your brief.",
     "success_text": "A member of our team will contact you within 24 hours.",
-    "success_again": "Send another inquiry"
+    "success_text_offer": "We'll message you shortly to confirm the brief. Please get your logo, texts and photos ready: the 24 hours start when we have them.",
+    "success_again": "Send another inquiry",
+    "whatsapp_too": "Send it on WhatsApp too",
+    "whatsapp_instead": "Send it on WhatsApp instead",
+    "whatsapp_text": {
+      "intro": "Hi Black Frame, I'd like to send you this request:",
+      "intro_sent": "Hi Black Frame, I've just sent this request on your website:",
+      "name": "Name",
+      "service": "Service",
+      "file": "File",
+      "quantity": "Quantity",
+      "size": "Size",
+      "details": "Details"
+    }
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Good to know before you write to us",
+    "subtitle": "Something else on your mind? Ask us, we reply within 24 hours.",
+    "items": [
+      {
+        "id": "what",
+        "q": "What does Black Frame do?",
+        "a": "Black Frame is a web development and applications studio based in Cairo, Egypt. We design and build corporate websites, online stores, web platforms and mobile apps, and we look after them once they're online. We also print difficult models and parts on our resin 3D printer."
+      },
+      {
+        "id": "where",
+        "q": "Which countries do you work in?",
+        "a": "We're based in Cairo, and the projects in our portfolio were built for companies in Saudi Arabia and Egypt. We work online, in Arabic and English, so we can take on projects from other countries too."
+      },
+      {
+        "id": "work",
+        "q": "Which websites have you built?",
+        "a": "{projects}. They are all online, and you can open each one from the Work section."
+      },
+      {
+        "id": "offer24",
+        "q": "Can I really have a website within 24 hours?",
+        "a": "Yes, if it is a focused website of a few pages. The 24 hours start when we have confirmed the brief with you and received your logo, texts and photos. Online stores, platforms and apps are larger projects, so we plan them separately."
+      },
+      {
+        "id": "languages",
+        "q": "Do you build websites in Arabic and English?",
+        "a": "Yes. We plan both languages from the first day: a right-to-left layout for Arabic and a left-to-right layout for English, each with type that suits it."
+      },
+      {
+        "id": "price",
+        "q": "How much does a website or an app cost?",
+        "a": "It depends on the number of pages, the features, the languages and who prepares the content. Tell us what you have in mind and we'll send you a quote for your project."
+      },
+      {
+        "id": "after",
+        "q": "What happens after the launch?",
+        "a": "We can host your website or app, keep it updated and secure, and go on improving its speed and SEO."
+      },
+      {
+        "id": "print3d",
+        "q": "What can you print in 3D?",
+        "a": "Prototypes, product mock-ups, architectural and jewellery models, miniatures and replacement parts. We especially like shapes with fine detail, thin walls or channels inside. Send an STL, OBJ, 3MF or STEP file, or only a sketch or a photo, and we'll check whether it can be printed before we quote."
+      }
+    ]
+  },
+  "printing_page": {
+    "crumb": "3D printing",
+    "more_link": "File tips, quotes and common questions",
+    "meta": {
+      "title": "Resin 3D Printing for Difficult Parts | Black Frame, Cairo",
+      "description": "Resin 3D printing in Egypt for fine detail, thin walls and complex shapes: prototypes, models, miniatures and parts. Send an STL, OBJ, 3MF or STEP file, or a sketch."
+    },
+    "title": "Resin 3D printing for difficult parts",
+    "p1": "We're based in Cairo, Egypt, and we print prototypes, models and parts in resin. The requests we like most are the ones that are hard to make any other way: very fine detail, thin walls, channels that run through the inside of a part.",
+    "fit": {
+      "title": "Is resin right for your part?",
+      "text": "A resin printer hardens liquid resin with light, one thin layer at a time. That gives finer detail and smoother surfaces than printing with plastic filament, but it doesn't suit every part.",
+      "yes_title": "Resin is a good choice when",
+      "yes": [
+        "the details are small: textures, engraving, lettering",
+        "the surface should look smooth, with layer lines that are hard to see",
+        "you want a model to show, to paint or to make a mould from",
+        "the shape is complex, with curves, lattices or openings inside"
+      ],
+      "no_title": "Tell us more when",
+      "no": [
+        "the part carries weight, bends or takes knocks",
+        "it will stay in strong sunlight or heat",
+        "it will touch food or skin, which standard resins aren't made for",
+        "it is large, because we may have to print it in sections"
+      ],
+      "note": "If another method suits your part better, we'll say so."
+    },
+    "list": {
+      "title": "Get your file ready",
+      "text": "None of this is a must. If something in the file needs to change, we'll tell you when we check it.",
+      "items": [
+        { "title": "Give us the real size", "text": "STL files don't store units. Export in millimetres, or write the size in the form." },
+        { "title": "Close the shape", "text": "A solid without gaps or overlapping faces prints more cleanly." },
+        { "title": "Export in high resolution", "text": "With a coarse export, curved surfaces show flat facets in the print." },
+        { "title": "Say what matters", "text": "Which side will be seen? Which dimensions have to fit? Supports can then go somewhere else." }
+      ]
+    },
+    "faq_title": "3D printing questions",
+    "faq": [
+      {
+        "q": "What is resin 3D printing?",
+        "a": "A resin 3D printer builds an object from liquid resin. Light hardens one thin layer after another until the object is complete. Then it is washed and cured under UV light. The layers are very thin, so small details stay crisp."
+      },
+      {
+        "q": "Which files can I send?",
+        "a": "STL, OBJ, 3MF or STEP. Put a link to the file in the form (Google Drive, Dropbox or WeTransfer, for example), or send the file on WhatsApp."
+      },
+      {
+        "q": "I have no 3D file. Can you still help?",
+        "a": "Yes. A sketch, a photo or a description is enough to start. We look at the idea with you and tell you what has to be modelled before it can be printed."
+      },
+      {
+        "q": "How much does a 3D print cost?",
+        "a": "The quote depends on the size of the part, the amount of resin, how difficult the shape is to support and clean, and the quantity. We check the file first and send you the price before anything is printed."
+      },
+      {
+        "q": "How long does it take?",
+        "a": "That depends mostly on the height of the part, the quantity and the prints already planned. We give you a date with the quote."
+      },
+      {
+        "q": "Can you print several copies?",
+        "a": "Yes. Write the quantity in the form, and the quote will cover all of them."
+      },
+      {
+        "q": "Do you keep my design confidential?",
+        "a": "Yes. We treat every file and every idea confidentially, and we can sign an NDA if you ask for one."
+      }
+    ]
+  },
+  "offer_page": {
+    "crumb": "Website in 24 hours",
+    "more_link": "What fits in 24 hours, and common questions",
+    "meta": {
+      "title": "Get Your Website Within 24 Hours | Black Frame",
+      "description": "A focused website of a few pages, designed, built and online within 24 hours of a confirmed brief and your content. In Arabic or English, ready for phones."
+    },
+    "fit": {
+      "title": "What fits in 24 hours",
+      "text": "One day is enough for a website that says clearly who you are, what you offer and how to reach you.",
+      "yes_title": "Made for the 24 hours",
+      "yes": [
+        "A company, clinic or restaurant that needs to be found online",
+        "A new business that opens soon",
+        "Your services, photos and contact details in one place",
+        "One page for a campaign, an event or a product"
+      ],
+      "no_title": "Planned separately",
+      "no": [
+        "Online stores with a cart and payments",
+        "Booking systems, portals and dashboards",
+        "Websites in two languages or with many pages",
+        "Mobile apps"
+      ],
+      "note": "Not sure which one yours is? Ask us, and we'll tell you before you commit to anything."
+    },
+    "list": {
+      "title": "Have this ready, and the clock can start",
+      "text": "The better the material, the better your website looks on day one.",
+      "items": [
+        { "title": "Your logo", "text": "An SVG or PDF is best. A large PNG also works." },
+        { "title": "Your texts", "text": "Who you are, what you offer, how to reach you. Short is fine." },
+        { "title": "Your photos", "text": "The original files, in full size." },
+        { "title": "Your domain", "text": "If you have one, tell us where it is registered so we can connect it." }
+      ]
+    },
+    "faq_title": "Questions about the 24-hour website",
+    "faq": [
+      {
+        "q": "When do the 24 hours start?",
+        "a": "When we have confirmed the brief with you and received your content: logo, texts and photos. Nothing is counted before that."
+      },
+      {
+        "q": "How many pages can it have?",
+        "a": "A few focused pages, for example home, about, services and contact. We agree on the exact list with you when we confirm the brief."
+      },
+      {
+        "q": "How much does it cost?",
+        "a": "We give you the price together with the brief, before the 24 hours start."
+      },
+      {
+        "q": "What if my texts or photos aren't ready?",
+        "a": "Send us the request anyway. We'll tell you what is missing, and the clock starts once we have it."
+      },
+      {
+        "q": "I don't have a domain. Is that a problem?",
+        "a": "No. Your website goes online on a temporary link until you have a domain."
+      },
+      {
+        "q": "Can I get an online store in 24 hours?",
+        "a": "No. A store needs its products, payments and shipping set up and tested, so we plan and quote it separately."
+      },
+      {
+        "q": "Can the website grow later?",
+        "a": "Yes. More pages, a second language or an online store can be added later as a separate project."
+      }
+    ]
+  },
+  "privacy": {
+    "crumb": "Privacy",
+    "meta": {
+      "title": "Privacy | Black Frame",
+      "description": "What happens to the information you send through the Black Frame website: what we collect, what we use it for, where it is kept and how to have it deleted."
+    },
+    "title": "Privacy",
+    "intro": "This page explains what happens to the information you give us on this website.",
+    "updated": "Last updated:",
+    "sections": [
+      {
+        "title": "Who is responsible",
+        "text": "Black Frame, based in Cairo, Egypt, runs this website. If you have a question about your information, write to {email}."
+      },
+      {
+        "title": "What the contact form collects",
+        "text": "Your name, your email address, your phone number if you enter it, the service you need and the details you write. For a 3D print, also the link to your file, the quantity and the size. We store the time you sent it and the language you used as well."
+      },
+      {
+        "title": "What we use it for",
+        "text": "We use it to answer you, to prepare a quote and, if you become a client, to carry out the work. We don't sell it, and we don't use it for advertising."
+      },
+      {
+        "title": "Where it is kept",
+        "text": "Your request is stored in our client database, which is hosted by Hostinger. Only members of our team who sign in can open it. To answer quickly, our team also receives an alert on WhatsApp, a service of Meta, with your name, your contact details and what you asked for."
+      },
+      {
+        "title": "Protection against abuse",
+        "text": "To stop automated messages, the form counts the requests that come from each connection. For this we store a code calculated from your IP address, not the address itself, and delete it once the count has expired. Our hosting company may keep technical logs of visits, which include IP addresses."
+      },
+      {
+        "title": "Cookies",
+        "text": "This website uses one cookie, NEXT_LOCALE. It remembers for a year whether you read the site in English or Arabic. There are no advertising or analytics cookies."
+      },
+      {
+        "title": "Other services",
+        "text": "WhatsApp buttons open WhatsApp, and the links in our portfolio open our clients' websites. The privacy rules of those services apply there."
+      },
+      {
+        "title": "How long we keep it",
+        "text": "We keep your information for as long as we need it for your request or for our work together. We keep invoices and payment records for as long as the law requires."
+      },
+      {
+        "title": "Your choices",
+        "text": "You can ask us what we have stored about you, have it corrected or have it deleted. Write to {email} and tell us which email address or phone number you used."
+      }
+    ]
   },
   "footer": {
     "big_cta": "Have a project? Let's talk.",
-    "tagline": "Websites, online stores, web platforms and mobile apps, designed and engineered by Black Frame.",
+    "tagline": "Websites, online stores, web platforms and mobile apps, designed and engineered by Black Frame. Resin 3D printing, too.",
     "explore": "Explore",
     "services": "Services",
     "contact": "Contact",
     "rights": "Black Frame. All rights reserved.",
+    "offer24": "Website in 24 hours",
+    "privacy": "Privacy",
     "back_to_top": "Back to top"
   }
 }

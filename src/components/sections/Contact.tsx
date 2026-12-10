@@ -1,107 +1,234 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CircleCheck, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
-import { projectTypes, type ApiResponse, type ContactFormData } from '@/types';
-import { siteConfig, whatsappLink } from '@/config/site';
+import { projectTypes, type ApiResponse, type ContactErrorCode, type ContactFormData, type ProjectType } from '@/types';
+import { pagePath } from '@/config/pages';
+import { offer24, siteConfig, whatsappLink, type Locale } from '@/config/site';
+import { normaliseDigits } from '@/lib/crm/money';
+import { isEmail } from '@/lib/email';
+import { CONTACT_FORM_ID, onPreset, presetFromSearch, type ContactPreset } from '@/components/ui/contact-preset';
 import { WhatsAppIcon } from '@/components/ui/icons';
+import { requestWhatsAppLink } from '@/components/ui/request-whatsapp';
 
-type Field = 'fullName' | 'businessEmail' | 'projectOverview';
+const FIELDS = ['fullName', 'businessEmail', 'phoneNumber', 'projectOverview'] as const;
+type Field = (typeof FIELDS)[number];
 type Errors = Partial<Record<Field, string>>;
+type Failure = ContactErrorCode | 'network';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const EMPTY: ContactFormData = {
+interface FormState {
+  fullName: string;
+  businessEmail: string;
+  phoneNumber: string;
+  projectType: ProjectType;
+  projectOverview: string;
+  /** The 24-hour offer. Only goes with the type "website". */
+  offer24: boolean;
+  fileLink: string;
+  quantity: string;
+  size: string;
+  bf_check: string;
+}
+
+const EMPTY: FormState = {
   fullName: '',
   businessEmail: '',
   phoneNumber: '',
   projectType: 'website',
   projectOverview: '',
-  company: '',
+  offer24: false,
+  fileLink: '',
+  quantity: '',
+  size: '',
+  bf_check: '',
 };
 
-export function Contact({ dict }: { dict: Dictionary['contact'] }) {
-  const [data, setData] = useState<ContactFormData>(EMPTY);
-  const [errors, setErrors] = useState<Errors>({});
+const PRESETS: Record<ContactPreset, Pick<FormState, 'projectType' | 'offer24'>> = {
+  offer24: { projectType: 'website', offer24: offer24.enabled },
+  print3d: { projectType: 'print3d', offer24: false },
+};
+
+const TIMEOUT_MS = 30_000;
+
+/** The same rule as the API: digits in any script, with the usual separators. */
+function isPhone(value: string) {
+  const phone = normaliseDigits(value).trim();
+  return /^[+\d][\d\s().-]*$/.test(phone) && phone.replace(/\D/g, '').length >= 6;
+}
+
+const toRequest = (form: FormState, locale: Locale): ContactFormData => ({
+  fullName: form.fullName,
+  businessEmail: form.businessEmail,
+  phoneNumber: form.phoneNumber,
+  projectType: form.projectType,
+  projectOverview: form.projectOverview,
+  offer24: form.offer24,
+  ...(form.projectType === 'print3d' && {
+    print: { fileLink: form.fileLink, quantity: form.quantity, size: form.size },
+  }),
+  locale,
+  bf_check: form.bf_check,
+});
+
+/** Null when the request was accepted, otherwise the reason why not. */
+async function send(request: ContactFormData): Promise<Failure | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+      signal: controller.signal,
+    });
+    // An error page from the hosting in front of the app isn't JSON.
+    const result: ApiResponse | null = await res.json().catch(() => null);
+    if (res.ok && result?.success) return null;
+    return result?.code ?? (res.status === 429 ? 'rate_limited' : 'server_error');
+  } catch {
+    return 'network';
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+interface ContactProps {
+  lang: Locale;
+  dict: Dictionary['contact'];
+  /** What the form asks for when the page is about one service. */
+  preset?: ContactPreset;
+  /** Opens the WhatsApp chat for sending a 3D file. */
+  printMessage: string;
+}
+
+export function Contact({ lang, dict, preset: pagePreset, printMessage }: ContactProps) {
+  const blank: FormState = pagePreset ? { ...EMPTY, ...PRESETS[pagePreset] } : EMPTY;
+  const [form, setForm] = useState(blank);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  /** The request that went through. While it is set, the thank-you message replaces the form. */
+  const [sent, setSent] = useState<ContactFormData | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const validate = (d: ContactFormData): Errors => {
+  // "Ask for my website" and "Request a 3D print" further up the page, or a link that carries the choice.
+  useEffect(() => {
+    const apply = (preset: ContactPreset) => {
+      setForm((current) => ({ ...current, ...PRESETS[preset] }));
+      setFailure(null);
+      setSent(null);
+    };
+    const preset = presetFromSearch(window.location.search);
+    if (preset) apply(preset);
+    return onPreset(apply);
+  }, []);
+
+  // The card shrinks when the thank-you message replaces the form: keep it on screen, and have it read out.
+  useEffect(() => {
+    if (!sent) return;
+    cardRef.current?.focus({ preventScroll: true });
+    cardRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [sent]);
+
+  const validate = (d: FormState): Errors => {
     const e: Errors = {};
     if (!d.fullName.trim()) e.fullName = dict.errors.name;
-    if (!EMAIL_RE.test(d.businessEmail.trim())) e.businessEmail = dict.errors.email;
+    if (!isEmail(d.businessEmail.trim())) e.businessEmail = dict.errors.email;
+    if (d.phoneNumber.trim() ? !isPhone(d.phoneNumber) : d.offer24) {
+      e.phoneNumber = d.phoneNumber.trim() ? dict.errors.phone : dict.errors.phone_offer;
+    }
     if (d.projectOverview.trim().length < 10) e.projectOverview = dict.errors.details;
     return e;
   };
+  const errors = validate(form);
 
-  const update = <K extends keyof ContactFormData>(key: K, value: ContactFormData[K]) => {
-    const next = { ...data, [key]: value };
-    setData(next);
-    if (touched[key as Field]) setErrors(validate(next));
+  const failureText: Record<Failure, string> = {
+    missing_fields: dict.errors.missing,
+    invalid_email: dict.errors.email,
+    invalid_phone: form.phoneNumber.trim() ? dict.errors.phone : dict.errors.phone_offer,
+    too_long: dict.errors.too_long,
+    rate_limited: dict.errors.rate_limited,
+    server_error: dict.errors.server,
+    network: dict.errors.network,
   };
 
-  const onBlur = (field: Field) => {
-    setTouched((t) => ({ ...t, [field]: true }));
-    setErrors(validate(data));
-  };
+  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((current) => ({ ...current, [key]: value }));
+
+  const chooseType = (projectType: ProjectType) =>
+    setForm((current) => ({ ...current, projectType, offer24: projectType === 'website' && current.offer24 }));
+
+  const focusField = (field: Field) => formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const found = validate(data);
-    setErrors(found);
-    setTouched({ fullName: true, businessEmail: true, projectOverview: true });
-    if (Object.keys(found).length) {
-      const first = (['fullName', 'businessEmail', 'projectOverview'] as Field[]).find((f) => found[f]);
-      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    if (submitting) return;
+    setTouched({ fullName: true, businessEmail: true, phoneNumber: true, projectOverview: true });
+    const first = FIELDS.find((field) => errors[field]);
+    if (first) return focusField(first);
+
+    const request = toRequest(form, lang);
+    setSubmitting(true);
+    setFailure(null);
+    const problem = await send(request);
+    setSubmitting(false);
+
+    // After a failure everything stays filled in.
+    if (problem) {
+      setFailure(problem);
+      if (problem === 'invalid_email') focusField('businessEmail');
+      if (problem === 'invalid_phone') focusField('phoneNumber');
       return;
     }
-
-    setStatus('submitting');
-    setServerError('');
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result: ApiResponse = await res.json();
-      if (res.ok && result.success) {
-        setStatus('success');
-        setData(EMPTY);
-        setTouched({});
-        return;
-      }
-      setStatus('error');
-      setServerError(
-        result.code === 'invalid_email'
-          ? dict.errors.email
-          : result.code === 'too_long'
-            ? dict.errors.too_long
-            : dict.errors.server
-      );
-    } catch {
-      setStatus('error');
-      setServerError(dict.errors.network);
-    }
+    setSent(request);
+    setForm(blank);
+    setTouched({});
   };
+
+  const startAgain = () => {
+    setSent(null);
+    // The button that was pressed is gone.
+    cardRef.current?.focus({ preventScroll: true });
+  };
+
+  const shown = (field: Field) => (touched[field] ? errors[field] : undefined);
+
+  /** Shared by the inputs that can be wrong. */
+  const fieldProps = (field: Field) => ({
+    id: field,
+    name: field,
+    value: form[field],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => update(field, e.target.value),
+    onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
+    'aria-invalid': Boolean(shown(field)),
+    'aria-describedby': shown(field) ? `${field}-error` : undefined,
+  });
 
   const inputClass = (field?: Field) =>
     `w-full rounded-xl border bg-white/[0.03] px-4 py-3.5 text-[15px] text-white placeholder-zinc-600 outline-none transition-all duration-200 focus:bg-white/[0.05] focus:ring-4 ${
-      field && errors[field] && touched[field]
+      field && shown(field)
         ? 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/10'
         : 'border-white/10 hover:border-white/20 focus:border-brand-accent focus:ring-brand-accent/10'
     }`;
 
   const fieldError = (field: Field) =>
-    errors[field] && touched[field] ? (
+    shown(field) ? (
       <p id={`${field}-error`} className="mt-2 text-xs text-rose-400">
-        {errors[field]}
+        {shown(field)}
       </p>
     ) : null;
 
+  const required = <span className="text-brand-accent">*</span>;
+  const optional = <span className="text-xs text-zinc-400">({dict.optional})</span>;
+  const labelClass = 'mb-2 block text-sm font-medium text-zinc-300';
+
   const wa = whatsappLink();
+  // Not the visitor's mistake: give them another way to reach us.
+  const unsent = failure === 'server_error' || failure === 'network' || failure === 'rate_limited';
+  const unsentLink = unsent ? requestWhatsAppLink(toRequest(form, lang), dict, false) : '';
+  const sentLink = sent ? requestWhatsAppLink(sent, dict, true) : '';
+  const printLink = whatsappLink(printMessage);
 
   return (
     <section id="contact" className="section border-t border-white/[0.06]">
@@ -174,17 +301,27 @@ export function Contact({ dict }: { dict: Dictionary['contact'] }) {
 
         {/* Form */}
         <div className="reveal lg:col-span-7" style={{ '--reveal-delay': '120ms' } as React.CSSProperties}>
-          <div className="card p-6 sm:p-10">
-            {status === 'success' ? (
+          <div ref={cardRef} id={CONTACT_FORM_ID} tabIndex={-1} className="card p-6 focus-visible:rounded-3xl focus-visible:outline-none sm:p-10">
+            {sent ? (
               <div role="status" className="flex min-h-[460px] flex-col items-center justify-center text-center">
                 <span className="grid h-16 w-16 animate-fade-up place-items-center rounded-full bg-emerald-500/15 text-emerald-400">
                   <CircleCheck className="h-8 w-8" />
                 </span>
                 <h3 className="mt-6 font-display text-2xl font-bold text-white">{dict.success_title}</h3>
-                <p className="mt-3 max-w-sm text-zinc-400">{dict.success_text}</p>
-                <button type="button" onClick={() => setStatus('idle')} className="btn-secondary mt-8">
-                  {dict.success_again}
-                </button>
+                <p className="mt-3 max-w-md leading-relaxed text-zinc-300">
+                  {sent.offer24 ? dict.success_text_offer : dict.success_text}
+                </p>
+                <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                  {sentLink && (
+                    <a href={sentLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
+                      <WhatsAppIcon className="h-5 w-5" />
+                      {dict.whatsapp_too}
+                    </a>
+                  )}
+                  <button type="button" onClick={startAgain} className="btn-secondary">
+                    {dict.success_again}
+                  </button>
+                </div>
               </div>
             ) : (
               <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6">
@@ -192,128 +329,231 @@ export function Contact({ dict }: { dict: Dictionary['contact'] }) {
 
                 {/* Honeypot: hidden from people, tempting for bots. */}
                 <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                  <label htmlFor="company">Company</label>
+                  <label htmlFor="bf_check">Leave this empty</label>
                   <input
-                    id="company"
-                    name="company"
+                    id="bf_check"
+                    name="bf_check"
                     tabIndex={-1}
                     autoComplete="off"
-                    value={data.company}
-                    onChange={(e) => update('company', e.target.value)}
+                    data-1p-ignore
+                    data-lpignore="true"
+                    value={form.bf_check}
+                    onChange={(e) => update('bf_check', e.target.value)}
                   />
+                </div>
+
+                <div>
+                  <fieldset>
+                    <legend className="mb-3 text-sm font-medium text-zinc-300">{dict.type_label}</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {projectTypes.map((type) => (
+                        <label key={type} className="cursor-pointer">
+                          <input
+                            type="radio"
+                            name="projectType"
+                            value={type}
+                            checked={form.projectType === type}
+                            onChange={() => chooseType(type)}
+                            className="peer sr-only"
+                          />
+                          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-zinc-300 transition-all hover:border-white/25 peer-checked:border-brand-accent peer-checked:bg-brand-accent peer-checked:font-semibold peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
+                            {dict.types[type]}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  {/* The 24-hour offer: ticked by the buttons of the offer, and easy to take off again. */}
+                  {offer24.enabled && form.projectType === 'website' && (
+                    <div
+                      className={`mt-4 rounded-2xl border transition-colors duration-300 ${
+                        form.offer24 ? 'border-brand-accent/50 bg-brand-accent/[0.08]' : 'border-white/10 bg-white/[0.02] hover:border-white/25'
+                      }`}
+                    >
+                      <label className="flex cursor-pointer items-center gap-3 px-5 py-4">
+                        <input
+                          type="checkbox"
+                          name="offer24"
+                          checked={form.offer24}
+                          onChange={(e) => update('offer24', e.target.checked)}
+                          aria-describedby={form.offer24 ? 'offer24-condition' : undefined}
+                          className="h-5 w-5 shrink-0 cursor-pointer accent-amber-500"
+                        />
+                        <span className="font-semibold text-white">{dict.offer_title}</span>
+                      </label>
+                      {form.offer24 && (
+                        <p id="offer24-condition" className="-mt-1 pb-5 pe-5 ps-[3.25rem] text-[15px] leading-relaxed text-zinc-200">
+                          {dict.offer_text}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label htmlFor="fullName" className="mb-2 block text-sm font-medium text-zinc-300">
-                      {dict.name_label} <span className="text-brand-accent">*</span>
+                    <label htmlFor="fullName" className={labelClass}>
+                      {dict.name_label} {required}
                     </label>
                     <input
-                      id="fullName"
-                      name="fullName"
+                      {...fieldProps('fullName')}
+                      required
+                      maxLength={120}
                       autoComplete="name"
-                      value={data.fullName}
-                      onChange={(e) => update('fullName', e.target.value)}
-                      onBlur={() => onBlur('fullName')}
                       placeholder={dict.name_placeholder}
-                      aria-invalid={Boolean(errors.fullName && touched.fullName)}
-                      aria-describedby={errors.fullName ? 'fullName-error' : undefined}
                       className={inputClass('fullName')}
                     />
                     {fieldError('fullName')}
                   </div>
                   <div>
-                    <label htmlFor="businessEmail" className="mb-2 block text-sm font-medium text-zinc-300">
-                      {dict.email_field_label} <span className="text-brand-accent">*</span>
+                    <label htmlFor="businessEmail" className={labelClass}>
+                      {dict.email_field_label} {required}
                     </label>
                     <input
-                      id="businessEmail"
-                      name="businessEmail"
+                      {...fieldProps('businessEmail')}
                       type="email"
                       dir="ltr"
+                      required
+                      maxLength={190}
                       autoComplete="email"
-                      value={data.businessEmail}
-                      onChange={(e) => update('businessEmail', e.target.value)}
-                      onBlur={() => onBlur('businessEmail')}
                       placeholder={dict.email_placeholder}
-                      aria-invalid={Boolean(errors.businessEmail && touched.businessEmail)}
-                      aria-describedby={errors.businessEmail ? 'businessEmail-error' : undefined}
                       className={`${inputClass('businessEmail')} rtl:text-right`}
                     />
                     {fieldError('businessEmail')}
                   </div>
                   <div>
-                    <label htmlFor="phoneNumber" className="mb-2 block text-sm font-medium text-zinc-300">
-                      {dict.phone_field_label} <span className="text-xs text-zinc-500">({dict.optional})</span>
+                    <label htmlFor="phoneNumber" className={labelClass}>
+                      {dict.phone_field_label} {form.offer24 ? required : optional}
                     </label>
                     <input
-                      id="phoneNumber"
-                      name="phoneNumber"
+                      {...fieldProps('phoneNumber')}
                       type="tel"
                       dir="ltr"
+                      required={form.offer24}
+                      maxLength={40}
                       autoComplete="tel"
-                      value={data.phoneNumber}
-                      onChange={(e) => update('phoneNumber', e.target.value)}
                       placeholder={dict.phone_placeholder}
-                      className={`${inputClass()} rtl:text-right`}
+                      className={`${inputClass('phoneNumber')} rtl:text-right`}
                     />
+                    {fieldError('phoneNumber')}
                   </div>
                 </div>
 
-                <fieldset>
-                  <legend className="mb-3 text-sm font-medium text-zinc-300">{dict.type_label}</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {projectTypes.map((type) => (
-                      <label key={type} className="cursor-pointer">
-                        <input
-                          type="radio"
-                          name="projectType"
-                          value={type}
-                          checked={data.projectType === type}
-                          onChange={() => update('projectType', type)}
-                          className="peer sr-only"
-                        />
-                        <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-zinc-300 transition-all hover:border-white/25 peer-checked:border-brand-accent peer-checked:bg-brand-accent peer-checked:font-semibold peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
-                          {dict.types[type]}
-                        </span>
+                {form.projectType === 'print3d' && (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="fileLink" className={labelClass}>
+                        {dict.print_file_label} {optional}
                       </label>
-                    ))}
+                      <input
+                        id="fileLink"
+                        name="fileLink"
+                        type="url"
+                        dir="ltr"
+                        maxLength={500}
+                        autoComplete="off"
+                        value={form.fileLink}
+                        onChange={(e) => update('fileLink', e.target.value)}
+                        placeholder={dict.print_file_placeholder}
+                        aria-describedby={printLink ? 'fileLink-hint' : undefined}
+                        className={`${inputClass()} rtl:text-right`}
+                      />
+                      {printLink && (
+                        <p id="fileLink-hint" className="mt-2 text-sm text-zinc-400">
+                          {dict.print_hint}{' '}
+                          <a
+                            href={printLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-zinc-200 underline decoration-white/30 underline-offset-4 hover:text-white"
+                          >
+                            {dict.print_hint_link}
+                          </a>
+                          .
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="quantity" className={labelClass}>
+                        {dict.print_quantity_label} {optional}
+                      </label>
+                      <input
+                        id="quantity"
+                        name="quantity"
+                        maxLength={60}
+                        autoComplete="off"
+                        value={form.quantity}
+                        onChange={(e) => update('quantity', e.target.value)}
+                        placeholder="1"
+                        className={inputClass()}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="size" className={labelClass}>
+                        {dict.print_size_label} {optional}
+                      </label>
+                      <input
+                        id="size"
+                        name="size"
+                        maxLength={160}
+                        autoComplete="off"
+                        value={form.size}
+                        onChange={(e) => update('size', e.target.value)}
+                        placeholder={dict.print_size_placeholder}
+                        className={inputClass()}
+                      />
+                    </div>
                   </div>
-                </fieldset>
+                )}
 
                 <div>
-                  <label htmlFor="projectOverview" className="mb-2 block text-sm font-medium text-zinc-300">
-                    {dict.details_label} <span className="text-brand-accent">*</span>
+                  <label htmlFor="projectOverview" className={labelClass}>
+                    {dict.details_label} {required}
                   </label>
                   <textarea
-                    id="projectOverview"
-                    name="projectOverview"
+                    {...fieldProps('projectOverview')}
+                    required
                     rows={5}
                     maxLength={5000}
-                    value={data.projectOverview}
-                    onChange={(e) => update('projectOverview', e.target.value)}
-                    onBlur={() => onBlur('projectOverview')}
-                    placeholder={dict.details_placeholder}
-                    aria-invalid={Boolean(errors.projectOverview && touched.projectOverview)}
-                    aria-describedby={errors.projectOverview ? 'projectOverview-error' : undefined}
+                    placeholder={
+                      form.offer24
+                        ? dict.details_placeholder_offer
+                        : form.projectType === 'print3d'
+                          ? dict.details_placeholder_print
+                          : dict.details_placeholder
+                    }
                     className={`${inputClass('projectOverview')} resize-none`}
                   />
                   {fieldError('projectOverview')}
                 </div>
 
                 <div aria-live="polite">
-                  {status === 'error' && (
-                    <p className="rounded-xl border border-rose-500/30 bg-rose-500/[0.06] px-4 py-3 text-sm text-rose-300">
-                      {serverError}{' '}
-                      <a href={`mailto:${siteConfig.email}`} dir="ltr" className="underline underline-offset-2">
-                        {siteConfig.email}
-                      </a>
-                    </p>
+                  {failure && (
+                    <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.06] p-5 text-sm leading-relaxed text-rose-200">
+                      <p>
+                        {failureText[failure] ?? dict.errors.server}
+                        {unsent && (
+                          <>
+                            {' '}
+                            <a href={`mailto:${siteConfig.email}`} dir="ltr" className="underline underline-offset-2">
+                              {siteConfig.email}
+                            </a>
+                          </>
+                        )}
+                      </p>
+                      {unsentLink && (
+                        <a href={unsentLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-4 w-full">
+                          <WhatsAppIcon className="h-5 w-5" />
+                          {dict.whatsapp_instead}
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
 
-                <button type="submit" disabled={status === 'submitting'} className="btn-primary group w-full py-4">
-                  {status === 'submitting' ? (
+                <button type="submit" disabled={submitting} className="btn-primary group w-full py-4">
+                  {submitting ? (
                     <>
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/20 border-t-black" />
                       {dict.submitting}
@@ -325,6 +565,12 @@ export function Contact({ dict }: { dict: Dictionary['contact'] }) {
                     </>
                   )}
                 </button>
+                <p className="!mt-4 text-center text-sm text-zinc-400">
+                  {dict.privacy_note}{' '}
+                  <a href={pagePath(lang, 'privacy')} target="_blank" className="underline underline-offset-4 transition-colors hover:text-white">
+                    {dict.privacy_link}
+                  </a>
+                </p>
               </form>
             )}
           </div>

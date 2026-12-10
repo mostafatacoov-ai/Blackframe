@@ -23,6 +23,7 @@ module.exports = {
       fontFamily: {
         sans: ['var(--font-sans-stack)'],
         display: ['var(--font-display-stack)'],
+        arabic: ['var(--font-arabic)', 'system-ui', 'sans-serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       animation: {
