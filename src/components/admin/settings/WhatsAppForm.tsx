@@ -8,7 +8,7 @@ import { Panel } from '../ui';
 import { MetaSteps } from './MetaSteps';
 import { SecretField } from './SecretField';
 
-type Provider = 'meta' | 'callmebot' | 'none';
+type Provider = 'greenapi' | 'meta' | 'callmebot' | 'none';
 
 /** What the browser may know about the saved settings: whether there are credentials, never what they are. */
 export interface SavedAlertSettings {
@@ -21,13 +21,21 @@ export interface SavedAlertSettings {
   templateLanguage: string;
   hasToken: boolean;
   hasCallmebotKey: boolean;
+  greenApiUrl: string;
+  greenInstanceId: string;
+  hasGreenApiToken: boolean;
 }
 
 const PROVIDERS: { value: Provider; label: string; text: string }[] = [
   {
+    value: 'greenapi',
+    label: 'Green API (free QR-code WhatsApp — easiest)',
+    text: 'Connect your WhatsApp by scanning a QR code at console.green-api.com. No Meta review needed, sends full client details.',
+  },
+  {
     value: 'meta',
-    label: 'Meta WhatsApp Cloud API (recommended)',
-    text: "WhatsApp's official service. Alerts include the client's details.",
+    label: 'Meta WhatsApp Cloud API (official)',
+    text: "WhatsApp's official Cloud API. Alerts include the client's details.",
   },
   {
     value: 'callmebot',
@@ -84,6 +92,27 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
         </fieldset>
 
         {/* Hidden rather than removed, so that looking at another choice doesn't lose what was typed. */}
+        <div hidden={provider !== 'greenapi'} className="mt-5">
+          <details open={!saved.ready} className="rounded-lg border border-white/10 bg-white/[0.02]">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-white">How to connect Green API (2 minutes)</summary>
+            <ol className="list-decimal space-y-2 border-t border-white/10 px-4 py-4 ps-9 text-sm leading-relaxed text-zinc-300 marker:text-zinc-400">
+              <li>
+                Create a free account at{' '}
+                <a href="https://console.green-api.com" target="_blank" rel="noreferrer noopener" className="crm-link">
+                  console.green-api.com
+                </a>{' '}
+                and click <strong className="font-medium text-white">Create an instance → Developer (free)</strong>.
+              </li>
+              <li>
+                Open the new instance and scan the QR code from WhatsApp (<strong className="font-medium text-white">Linked devices</strong>) until status shows <strong className="font-medium text-white">Authorized</strong>.
+              </li>
+              <li>
+                Copy <strong className="font-medium text-white">apiUrl</strong>, <strong className="font-medium text-white">idInstance</strong>, and <strong className="font-medium text-white">apiTokenInstance</strong> into the fields below and click Save.
+              </li>
+            </ol>
+          </details>
+        </div>
+
         <div hidden={provider !== 'meta'} className="mt-5">
           <MetaSteps open={!saved.ready} />
         </div>
@@ -116,6 +145,41 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
               className="sm:w-1/2"
             />
           </Field>
+        </div>
+
+        <div hidden={provider !== 'greenapi'} className="mt-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field name="greenApiUrl" label="API URL" hint="Shown on your instance page (e.g. https://7103.api.greenapi.com).">
+              <Input
+                name="greenApiUrl"
+                dir="ltr"
+                defaultValue={saved.greenApiUrl || 'https://api.green-api.com'}
+                maxLength={120}
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+            </Field>
+            <Field name="greenInstanceId" label="Instance ID (idInstance)" hint="Numeric ID from console.green-api.com.">
+              <Input
+                name="greenInstanceId"
+                inputMode="numeric"
+                dir="ltr"
+                defaultValue={saved.greenInstanceId}
+                maxLength={20}
+                className="tabular-nums"
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <SecretField
+                key={saves}
+                name="greenApiToken"
+                label="API token (apiTokenInstance)"
+                saved={saved.hasGreenApiToken}
+                hint="Stored encrypted and never shown again."
+                removeLabel="Remove the saved token"
+              />
+            </div>
+          </div>
         </div>
 
         <div hidden={provider !== 'meta'} className="mt-4">

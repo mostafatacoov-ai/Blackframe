@@ -55,7 +55,9 @@ export async function saveWhatsApp(_: ActionState | null, formData: FormData): P
     await requirePermission('settings');
     const f = readForm(formData);
     const provider = f.raw('provider');
-    if (provider !== 'none' && provider !== 'meta' && provider !== 'callmebot') return failure('Choose how alerts are sent.');
+    if (provider !== 'none' && provider !== 'greenapi' && provider !== 'meta' && provider !== 'callmebot') {
+      return failure('Choose how alerts are sent.');
+    }
 
     const stored = await getWhatsAppSettings();
     // Details of the other service, or of both when alerts are off, stay for next time.
@@ -79,6 +81,30 @@ export async function saveWhatsApp(_: ActionState | null, formData: FormData): P
       }
       next.templateLanguage = f.raw('templateLanguage');
       if (!/^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(next.templateLanguage)) f.fail('templateLanguage', 'Choose a language.');
+    }
+
+    if (provider === 'greenapi') {
+      const rawUrl = (f.raw('greenApiUrl') || 'https://api.green-api.com').replace(/\/+$/, '');
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol !== 'https:' || !/(^|\.)(green-api|greenapi)\.com$/i.test(parsed.hostname)) {
+          f.fail('greenApiUrl', 'Use the HTTPS API URL from console.green-api.com (for example https://7103.api.greenapi.com).');
+        } else {
+          next.greenApiUrl = parsed.origin;
+        }
+      } catch {
+        f.fail('greenApiUrl', 'Enter a valid Green API URL such as https://api.green-api.com.');
+      }
+
+      const instanceId = normaliseDigits(f.raw('greenInstanceId')).replace(/\s/g, '');
+      if (instanceId && !/^\d{5,20}$/.test(instanceId)) {
+        f.fail('greenInstanceId', 'Enter the numeric idInstance from console.green-api.com.');
+      }
+      next.greenInstanceId = instanceId;
+
+      next.greenApiToken = readSecret(f, 'greenApiToken', stored.greenApiToken, (value) =>
+        /^[A-Za-z0-9_-]{16,128}$/.test(value) ? null : 'Copy the full apiTokenInstance from console.green-api.com.'
+      );
     }
 
     if (provider === 'callmebot') {
@@ -131,7 +157,7 @@ export async function sendTestAlert(_state: ActionState | null, _form: FormData)
     const result = await sendAlert(settings, testAlert(), { plainText: true });
     if (!result.ok) return failure(result.error);
     await sendMissedAlerts();
-    const service = settings.provider === 'meta' ? 'WhatsApp' : 'CallMeBot';
+    const service = settings.provider === 'meta' ? 'WhatsApp' : settings.provider === 'greenapi' ? 'Green API' : 'CallMeBot';
     return success(`${service} accepted the test alert for +${settings.recipient}. It should arrive within a minute.`);
   });
 }

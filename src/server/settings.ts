@@ -23,7 +23,7 @@ export interface BusinessSettings {
 }
 
 export interface WhatsAppSettings {
-  provider: 'none' | 'meta' | 'callmebot';
+  provider: 'none' | 'greenapi' | 'meta' | 'callmebot';
   enabled: boolean;
   /** Who receives the alerts. Digits only, international format. */
   recipient: string;
@@ -34,6 +34,10 @@ export interface WhatsAppSettings {
   /** Decrypted on read. Never send it to the browser. */
   token: string;
   callmebotKey: string;
+  greenApiUrl: string;
+  greenInstanceId: string;
+  /** Decrypted on read. Never send it to the browser. */
+  greenApiToken: string;
 }
 
 const BUSINESS_DEFAULTS: BusinessSettings = {
@@ -60,6 +64,9 @@ const WHATSAPP_DEFAULTS: WhatsAppSettings = {
   templateLanguage: 'en',
   token: '',
   callmebotKey: '',
+  greenApiUrl: 'https://api.green-api.com',
+  greenInstanceId: '',
+  greenApiToken: '',
 };
 
 async function readJson(name: string): Promise<Record<string, unknown>> {
@@ -96,6 +103,7 @@ export async function getWhatsAppSettings(): Promise<WhatsAppSettings> {
     ...stored,
     token: stored.token ? (unseal(stored.token) ?? '') : '',
     callmebotKey: stored.callmebotKey ? (unseal(stored.callmebotKey) ?? '') : '',
+    greenApiToken: stored.greenApiToken ? (unseal(stored.greenApiToken) ?? '') : '',
   };
   return lastWhatsApp;
 }
@@ -108,6 +116,7 @@ export async function saveWhatsAppSettings(value: WhatsAppSettings): Promise<voi
     ...value,
     token: value.token ? seal(value.token) : '',
     callmebotKey: value.callmebotKey ? seal(value.callmebotKey) : '',
+    greenApiToken: value.greenApiToken ? seal(value.greenApiToken) : '',
   });
   lastWhatsApp = value;
 }
@@ -116,6 +125,7 @@ export const isWhatsAppReady = (s: WhatsAppSettings) =>
   s.enabled &&
   s.recipient !== '' &&
   ((s.provider === 'meta' && s.token !== '' && s.phoneNumberId !== '') ||
+    (s.provider === 'greenapi' && s.greenInstanceId !== '' && s.greenApiToken !== '') ||
     (s.provider === 'callmebot' && s.callmebotKey !== ''));
 
 /* ---------------------------------------------------------------- Email alerts */

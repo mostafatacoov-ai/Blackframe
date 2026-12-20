@@ -15,9 +15,14 @@ export function missingDetails(s: WhatsAppSettings): string[] {
           ['the phone number ID', s.phoneNumberId],
           ['the access token', s.token],
         ]
-      : s.provider === 'callmebot'
-        ? [['the API key', s.callmebotKey]]
-        : [];
+      : s.provider === 'greenapi'
+        ? [
+            ['the Green API Instance ID', s.greenInstanceId],
+            ['the Green API token', s.greenApiToken],
+          ]
+        : s.provider === 'callmebot'
+          ? [['the API key', s.callmebotKey]]
+          : [];
   if (s.provider !== 'none') needed.unshift(['the number that receives the alerts', s.recipient]);
   return needed.filter(([, value]) => !value).map(([label]) => label);
 }

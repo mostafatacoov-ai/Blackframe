@@ -36,6 +36,9 @@ export default async function WhatsAppPage() {
             templateLanguage: settings.templateLanguage,
             hasToken: settings.token !== '',
             hasCallmebotKey: settings.callmebotKey !== '',
+            greenApiUrl: settings.greenApiUrl,
+            greenInstanceId: settings.greenInstanceId,
+            hasGreenApiToken: settings.greenApiToken !== '',
           }}
         />
         {provider !== 'none' && (

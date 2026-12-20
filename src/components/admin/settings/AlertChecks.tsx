@@ -16,7 +16,7 @@ export function AlertChecks({
   ready,
   canUseTemplates,
 }: {
-  provider: 'meta' | 'callmebot';
+  provider: 'meta' | 'greenapi' | 'callmebot';
   /** Alerts can be sent. */
   ready: boolean;
   /** The business account ID and the token are there. */

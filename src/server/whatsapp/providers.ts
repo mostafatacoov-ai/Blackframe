@@ -132,6 +132,33 @@ async function sendCallMeBot(settings: WhatsAppSettings, message: AlertMessage):
   }
 }
 
+async function sendGreenApi(settings: WhatsAppSettings, message: AlertMessage): Promise<SendResult> {
+  const base = (whatsappApiBase() ?? (settings.greenApiUrl || 'https://api.green-api.com')).replace(/\/+$/, '');
+  const url = `${base}/waInstance${encodeURIComponent(settings.greenInstanceId)}/sendMessage/${encodeURIComponent(settings.greenApiToken)}`;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId: `${settings.recipient}@c.us`, message: message.text }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    const json = (await response.json().catch(() => null)) as { idMessage?: string; message?: string; error?: string } | null;
+    if (response.ok && json?.idMessage) return { ok: true, id: String(json.idMessage).slice(0, 190) };
+    if (response.status === 401 || response.status === 403) {
+      return { ok: false, error: 'Green API rejected the Instance ID or API token. Check both values in console.green-api.com.' };
+    }
+    if (response.status === 466) {
+      return { ok: false, error: 'Green API monthly quota reached on this instance.' };
+    }
+    const detail = json?.message ?? json?.error ?? `HTTP ${response.status}`;
+    const hint = /not authorized|qr/i.test(detail) ? ' Scan the QR code in console.green-api.com first.' : '';
+    return { ok: false, error: `Green API refused the message (${hideTokens(detail)}).${hint}`.slice(0, 480) };
+  } catch {
+    return { ok: false, error: 'Green API could not be reached. Check the API URL and try again.' };
+  }
+}
+
 /** `plainText` also tries an ordinary message while the template is not approved yet. */
 export async function sendAlert(
   settings: WhatsAppSettings,
@@ -139,6 +166,7 @@ export async function sendAlert(
   { plainText = false }: { plainText?: boolean } = {}
 ): Promise<SendResult> {
   if (settings.provider === 'meta') return sendMeta(settings, message, plainText);
+  if (settings.provider === 'greenapi') return sendGreenApi(settings, message);
   if (settings.provider === 'callmebot') return sendCallMeBot(settings, message);
   return { ok: false, error: 'WhatsApp alerts are not set up.' };
 }
