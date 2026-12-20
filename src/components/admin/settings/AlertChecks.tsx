@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
-import { createAlertTemplate, registerSender, sendTestAlert } from '@/app/admin/(crm)/settings/whatsapp/actions';
+import { createAlertTemplate, detectTelegramChat, registerSender, sendTestAlert } from '@/app/admin/(crm)/settings/whatsapp/actions';
 import { getWhatsAppSettings } from '@/server/settings';
 import { getTemplateStatus } from '@/server/whatsapp/providers';
 import { Field, Input } from '../form';
@@ -15,16 +15,26 @@ export function AlertChecks({
   provider,
   ready,
   canUseTemplates,
+  hasTelegramToken = false,
 }: {
-  provider: 'meta' | 'greenapi' | 'callmebot';
+  provider: 'telegram' | 'meta' | 'greenapi' | 'callmebot';
   /** Alerts can be sent. */
   ready: boolean;
   /** The business account ID and the token are there. */
   canUseTemplates: boolean;
+  hasTelegramToken?: boolean;
 }) {
   return (
     <Panel title="Finish and test" description="These use the saved settings." flush>
       <div className="divide-y divide-white/[0.05]">
+        {provider === 'telegram' && hasTelegramToken && !ready && (
+          <Check
+            title="Detect Telegram chat ID"
+            text='Open your new bot in Telegram, tap Start (or send "hi"), then click the button below to link your phone automatically.'
+          >
+            <ResultForm action={detectTelegramChat} label="Detect chat ID automatically" />
+          </Check>
+        )}
         {provider === 'meta' && (
           <Check
             title="Message template"

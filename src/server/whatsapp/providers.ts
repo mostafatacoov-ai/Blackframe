@@ -159,6 +159,81 @@ async function sendGreenApi(settings: WhatsAppSettings, message: AlertMessage): 
   }
 }
 
+async function sendTelegram(settings: WhatsAppSettings, message: AlertMessage): Promise<SendResult> {
+  const base = (whatsappApiBase() ?? 'https://api.telegram.org').replace(/\/+$/, '');
+  const url = `${base}/bot${encodeURIComponent(settings.telegramBotToken)}/sendMessage`;
+
+  // Extract optional WhatsApp reply link and CRM link to show as one-tap inline buttons.
+  const buttons: { text: string; url: string }[] = [];
+  const waMatch = message.text.match(/Reply:\s*(https:\/\/wa\.me\/\d+)/);
+  if (waMatch) buttons.push({ text: '💬 Reply on WhatsApp', url: waMatch[1] });
+  const crmMatch = message.text.match(/CRM:\s*(https?:\/\/\S+)/);
+  if (crmMatch) buttons.push({ text: '📂 Open in CRM', url: crmMatch[1] });
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: settings.telegramChatId,
+        text: message.text.replace(/\*/g, ''),
+        disable_web_page_preview: true,
+        ...(buttons.length ? { reply_markup: { inline_keyboard: [buttons] } } : {}),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    const json = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      result?: { message_id?: number };
+      description?: string;
+    } | null;
+    if (response.ok && json?.ok) {
+      return { ok: true, id: json.result?.message_id ? String(json.result.message_id) : null };
+    }
+    const detail = json?.description ?? `HTTP ${response.status}`;
+    const hint = /chat not found|bot was blocked/i.test(detail)
+      ? ' Open your bot in Telegram and tap Start (or send it "hi") first.'
+      : '';
+    return { ok: false, error: `Telegram refused the message (${hideTokens(detail)}).${hint}`.slice(0, 480) };
+  } catch {
+    return { ok: false, error: 'Telegram could not be reached. Try again in a moment.' };
+  }
+}
+
+/** Finds the latest chat ID that messaged this Telegram bot via getUpdates. */
+export async function detectTelegramChatId(botToken: string): Promise<{ ok: true; chatId: string; title: string } | { ok: false; error: string }> {
+  const base = (whatsappApiBase() ?? 'https://api.telegram.org').replace(/\/+$/, '');
+  try {
+    const response = await fetch(`${base}/bot${encodeURIComponent(botToken)}/getUpdates?limit=20`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    const json = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      description?: string;
+      result?: Array<{
+        message?: { chat?: { id: number; first_name?: string; title?: string; username?: string } };
+        channel_post?: { chat?: { id: number; first_name?: string; title?: string; username?: string } };
+      }>;
+    } | null;
+    if (!response.ok || !json?.ok) {
+      return { ok: false, error: `Telegram rejected the bot token (${hideTokens(json?.description ?? `HTTP ${response.status}`)}).` };
+    }
+    const updates = json.result ?? [];
+    for (let i = updates.length - 1; i >= 0; i--) {
+      const chat = updates[i].message?.chat ?? updates[i].channel_post?.chat;
+      if (chat?.id !== undefined) {
+        const title = chat.title || chat.first_name || chat.username || String(chat.id);
+        return { ok: true, chatId: String(chat.id), title };
+      }
+    }
+    return { ok: false, error: 'No messages found yet. Open your bot in Telegram, send "hi", then try again.' };
+  } catch {
+    return { ok: false, error: 'Telegram could not be reached.' };
+  }
+}
+
 /** `plainText` also tries an ordinary message while the template is not approved yet. */
 export async function sendAlert(
   settings: WhatsAppSettings,
@@ -166,9 +241,10 @@ export async function sendAlert(
   { plainText = false }: { plainText?: boolean } = {}
 ): Promise<SendResult> {
   if (settings.provider === 'meta') return sendMeta(settings, message, plainText);
+  if (settings.provider === 'telegram') return sendTelegram(settings, message);
   if (settings.provider === 'greenapi') return sendGreenApi(settings, message);
   if (settings.provider === 'callmebot') return sendCallMeBot(settings, message);
-  return { ok: false, error: 'WhatsApp alerts are not set up.' };
+  return { ok: false, error: 'Phone alerts are not set up.' };
 }
 
 /* ---------------------------------------------------------------- Set-up helpers for the settings page */

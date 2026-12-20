@@ -8,7 +8,7 @@ import { Panel } from '../ui';
 import { MetaSteps } from './MetaSteps';
 import { SecretField } from './SecretField';
 
-type Provider = 'greenapi' | 'meta' | 'callmebot' | 'none';
+type Provider = 'telegram' | 'greenapi' | 'meta' | 'callmebot' | 'none';
 
 /** What the browser may know about the saved settings: whether there are credentials, never what they are. */
 export interface SavedAlertSettings {
@@ -24,13 +24,20 @@ export interface SavedAlertSettings {
   greenApiUrl: string;
   greenInstanceId: string;
   hasGreenApiToken: boolean;
+  telegramChatId: string;
+  hasTelegramToken: boolean;
 }
 
 const PROVIDERS: { value: Provider; label: string; text: string }[] = [
   {
+    value: 'telegram',
+    label: 'Telegram Bot (100% free forever — recommended)',
+    text: 'Instant unlimited phone alerts with full client details and a 1-tap "Reply on WhatsApp" button. 30-second setup via @BotFather.',
+  },
+  {
     value: 'greenapi',
-    label: 'Green API (free QR-code WhatsApp — easiest)',
-    text: 'Connect your WhatsApp by scanning a QR code at console.green-api.com. No Meta review needed, sends full client details.',
+    label: 'Green API (WhatsApp via QR code)',
+    text: 'Connect WhatsApp by scanning a QR code at console.green-api.com. Free Developer tier up to 3 chats.',
   },
   {
     value: 'meta',
@@ -40,9 +47,9 @@ const PROVIDERS: { value: Provider; label: string; text: string }[] = [
   {
     value: 'callmebot',
     label: 'CallMeBot',
-    text: 'Free, for personal use only, and often closed to new sign-ups. Alerts have the request number and a link, but no client details.',
+    text: 'Free, for personal use only, and often closed to new sign-ups.',
   },
-  { value: 'none', label: 'Off', text: 'New requests only show up in the CRM.' },
+  { value: 'none', label: 'Off', text: 'New requests only show up in the CRM (and Email alerts if turned on).' },
 ];
 
 // The text of the template that the CRM creates is in English.
@@ -61,8 +68,8 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
     : [...LANGUAGES, { value: saved.templateLanguage, label: saved.templateLanguage }];
 
   return (
-    <Panel title="How alerts are sent">
-      <ActionForm action={saveWhatsApp} label="WhatsApp alerts" onSuccess={() => setSaves((n) => n + 1)}>
+    <Panel title="How phone alerts are sent">
+      <ActionForm action={saveWhatsApp} label="Phone alerts" onSuccess={() => setSaves((n) => n + 1)}>
         <fieldset>
           <legend className="sr-only">Service</legend>
           <div className="space-y-2">
@@ -92,6 +99,31 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
         </fieldset>
 
         {/* Hidden rather than removed, so that looking at another choice doesn't lose what was typed. */}
+        <div hidden={provider !== 'telegram'} className="mt-5">
+          <details open={!saved.ready} className="rounded-lg border border-white/10 bg-white/[0.02]">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-white">How to connect Telegram (30 seconds, free)</summary>
+            <ol className="list-decimal space-y-2 border-t border-white/10 px-4 py-4 ps-9 text-sm leading-relaxed text-zinc-300 marker:text-zinc-400">
+              <li>
+                Open{' '}
+                <a href="https://t.me/BotFather" target="_blank" rel="noreferrer noopener" className="crm-link">
+                  @BotFather
+                </a>{' '}
+                in Telegram and send <code className="text-zinc-100">/newbot</code>.
+              </li>
+              <li>
+                Pick any name (e.g. <strong className="font-medium text-white">Black Frame Alerts</strong>) and username ending in{' '}
+                <code className="text-zinc-100">bot</code>. Copy the <strong className="font-medium text-white">Bot Token</strong> it gives you.
+              </li>
+              <li>
+                Open your new bot in Telegram and tap <strong className="font-medium text-white">Start</strong> (or send <code className="text-zinc-100">hi</code>).
+              </li>
+              <li>
+                Paste the Bot Token below and click <strong className="font-medium text-white">Save</strong> — your Chat ID is detected automatically!
+              </li>
+            </ol>
+          </details>
+        </div>
+
         <div hidden={provider !== 'greenapi'} className="mt-5">
           <details open={!saved.ready} className="rounded-lg border border-white/10 bg-white/[0.02]">
             <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-white">How to connect Green API (2 minutes)</summary>
@@ -129,7 +161,7 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
           with the phone that should receive the alerts. The key arrives on WhatsApp.
         </div>
 
-        <div hidden={provider === 'none'} className="mt-5">
+        <div hidden={provider === 'none' || provider === 'telegram'} className="mt-5">
           <Field
             name="recipient"
             label="Number that receives the alerts"
@@ -145,6 +177,36 @@ export function WhatsAppForm({ saved }: { saved: SavedAlertSettings }) {
               className="sm:w-1/2"
             />
           </Field>
+        </div>
+
+        <div hidden={provider !== 'telegram'} className="mt-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <SecretField
+                key={saves}
+                name="telegramBotToken"
+                label="Telegram Bot Token"
+                saved={saved.hasTelegramToken}
+                hint="From @BotFather (e.g. 123456789:ABCdef...). Stored encrypted and never shown again."
+                removeLabel="Remove the saved bot token"
+              />
+            </div>
+            <Field
+              name="telegramChatId"
+              label="Telegram Chat ID"
+              hint='Optional — leave empty after messaging your bot "hi" and it will auto-detect on Save.'
+              className="sm:col-span-2 sm:w-1/2"
+            >
+              <Input
+                name="telegramChatId"
+                dir="ltr"
+                defaultValue={saved.telegramChatId}
+                maxLength={24}
+                placeholder="Auto-detected on Save"
+                className="tabular-nums"
+              />
+            </Field>
+          </div>
         </div>
 
         <div hidden={provider !== 'greenapi'} className="mt-4">

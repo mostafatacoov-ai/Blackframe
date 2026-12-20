@@ -23,7 +23,7 @@ export interface BusinessSettings {
 }
 
 export interface WhatsAppSettings {
-  provider: 'none' | 'greenapi' | 'meta' | 'callmebot';
+  provider: 'none' | 'telegram' | 'greenapi' | 'meta' | 'callmebot';
   enabled: boolean;
   /** Who receives the alerts. Digits only, international format. */
   recipient: string;
@@ -38,6 +38,9 @@ export interface WhatsAppSettings {
   greenInstanceId: string;
   /** Decrypted on read. Never send it to the browser. */
   greenApiToken: string;
+  /** Decrypted on read. Never send it to the browser. */
+  telegramBotToken: string;
+  telegramChatId: string;
 }
 
 const BUSINESS_DEFAULTS: BusinessSettings = {
@@ -67,6 +70,8 @@ const WHATSAPP_DEFAULTS: WhatsAppSettings = {
   greenApiUrl: 'https://api.green-api.com',
   greenInstanceId: '',
   greenApiToken: '',
+  telegramBotToken: '',
+  telegramChatId: '',
 };
 
 async function readJson(name: string): Promise<Record<string, unknown>> {
@@ -104,6 +109,7 @@ export async function getWhatsAppSettings(): Promise<WhatsAppSettings> {
     token: stored.token ? (unseal(stored.token) ?? '') : '',
     callmebotKey: stored.callmebotKey ? (unseal(stored.callmebotKey) ?? '') : '',
     greenApiToken: stored.greenApiToken ? (unseal(stored.greenApiToken) ?? '') : '',
+    telegramBotToken: stored.telegramBotToken ? (unseal(stored.telegramBotToken) ?? '') : '',
   };
   return lastWhatsApp;
 }
@@ -117,16 +123,18 @@ export async function saveWhatsAppSettings(value: WhatsAppSettings): Promise<voi
     token: value.token ? seal(value.token) : '',
     callmebotKey: value.callmebotKey ? seal(value.callmebotKey) : '',
     greenApiToken: value.greenApiToken ? seal(value.greenApiToken) : '',
+    telegramBotToken: value.telegramBotToken ? seal(value.telegramBotToken) : '',
   });
   lastWhatsApp = value;
 }
 
 export const isWhatsAppReady = (s: WhatsAppSettings) =>
   s.enabled &&
-  s.recipient !== '' &&
-  ((s.provider === 'meta' && s.token !== '' && s.phoneNumberId !== '') ||
-    (s.provider === 'greenapi' && s.greenInstanceId !== '' && s.greenApiToken !== '') ||
-    (s.provider === 'callmebot' && s.callmebotKey !== ''));
+  ((s.provider === 'telegram' && s.telegramBotToken !== '' && s.telegramChatId !== '') ||
+    (s.recipient !== '' &&
+      ((s.provider === 'meta' && s.token !== '' && s.phoneNumberId !== '') ||
+        (s.provider === 'greenapi' && s.greenInstanceId !== '' && s.greenApiToken !== '') ||
+        (s.provider === 'callmebot' && s.callmebotKey !== ''))));
 
 /* ---------------------------------------------------------------- Email alerts */
 

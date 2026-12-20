@@ -10,20 +10,27 @@ export const TOKEN = /^[A-Za-z0-9_|.-]{30,1000}$/;
 /** What still has to be filled in before alerts can be sent. */
 export function missingDetails(s: WhatsAppSettings): string[] {
   const needed: [string, string][] =
-    s.provider === 'meta'
+    s.provider === 'telegram'
       ? [
-          ['the phone number ID', s.phoneNumberId],
-          ['the access token', s.token],
+          ['the Telegram bot token', s.telegramBotToken],
+          ['the Telegram chat ID', s.telegramChatId],
         ]
-      : s.provider === 'greenapi'
+      : s.provider === 'meta'
         ? [
-            ['the Green API Instance ID', s.greenInstanceId],
-            ['the Green API token', s.greenApiToken],
+            ['the phone number ID', s.phoneNumberId],
+            ['the access token', s.token],
           ]
-        : s.provider === 'callmebot'
-          ? [['the API key', s.callmebotKey]]
-          : [];
-  if (s.provider !== 'none') needed.unshift(['the number that receives the alerts', s.recipient]);
+        : s.provider === 'greenapi'
+          ? [
+              ['the Green API Instance ID', s.greenInstanceId],
+              ['the Green API token', s.greenApiToken],
+            ]
+          : s.provider === 'callmebot'
+            ? [['the API key', s.callmebotKey]]
+            : [];
+  if (s.provider !== 'none' && s.provider !== 'telegram') {
+    needed.unshift(['the number that receives the alerts', s.recipient]);
+  }
   return needed.filter(([, value]) => !value).map(([label]) => label);
 }
 

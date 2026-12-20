@@ -23,7 +23,13 @@ export default async function WhatsAppPage() {
     <>
       <SettingsHeader active="whatsapp" isOwner />
       <div className="max-w-3xl space-y-5">
-        <Status on={provider !== 'none'} missing={missingDetails(settings)} recipient={settings.recipient} />
+        <Status
+          on={provider !== 'none'}
+          provider={provider}
+          missing={missingDetails(settings)}
+          recipient={settings.recipient}
+          telegramChatId={settings.telegramChatId}
+        />
         <WhatsAppForm
           // Picked one by one: this goes to the browser, and the credentials must not.
           saved={{
@@ -39,10 +45,17 @@ export default async function WhatsAppPage() {
             greenApiUrl: settings.greenApiUrl,
             greenInstanceId: settings.greenInstanceId,
             hasGreenApiToken: settings.greenApiToken !== '',
+            telegramChatId: settings.telegramChatId,
+            hasTelegramToken: settings.telegramBotToken !== '',
           }}
         />
         {provider !== 'none' && (
-          <AlertChecks provider={provider} ready={ready} canUseTemplates={settings.token !== '' && settings.businessAccountId !== ''} />
+          <AlertChecks
+            provider={provider}
+            ready={ready}
+            canUseTemplates={settings.token !== '' && settings.businessAccountId !== ''}
+            hasTelegramToken={settings.telegramBotToken !== ''}
+          />
         )}
         <RecentAlerts alerts={alerts} />
       </div>
@@ -50,11 +63,23 @@ export default async function WhatsAppPage() {
   );
 }
 
-function Status({ on, missing, recipient }: { on: boolean; missing: string[]; recipient: string }) {
+function Status({
+  on,
+  provider,
+  missing,
+  recipient,
+  telegramChatId,
+}: {
+  on: boolean;
+  provider: string;
+  missing: string[];
+  recipient: string;
+  telegramChatId: string;
+}) {
   if (!on) {
     return (
-      <Notice tone="warning" title="WhatsApp alerts are off">
-        Turn them on to get a message on your phone for every request from the website.
+      <Notice tone="warning" title="Phone alerts are off">
+        Turn on Telegram (100% free) or WhatsApp to get instant phone notifications for every website request.
       </Notice>
     );
   }
@@ -66,8 +91,10 @@ function Status({ on, missing, recipient }: { on: boolean; missing: string[]; re
     );
   }
   return (
-    <Notice tone="success" title="WhatsApp alerts are on">
-      Every request from the website is sent to <span dir="ltr">+{recipient}</span>. Send a test after each change below.
+    <Notice tone="success" title={provider === 'telegram' ? 'Telegram alerts are on' : 'WhatsApp alerts are on'}>
+      Every request from the website is sent to{' '}
+      <span dir="ltr">{provider === 'telegram' ? `Telegram chat ${telegramChatId}` : `+${recipient}`}</span>. Send a test after each change
+      below.
     </Notice>
   );
 }

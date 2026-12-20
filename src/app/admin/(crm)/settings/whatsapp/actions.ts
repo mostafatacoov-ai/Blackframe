@@ -13,7 +13,7 @@ import { readForm } from '@/server/form';
 import { drainNotifications, requeueFailedAlerts } from '@/server/notifications';
 import { getWhatsAppSettings, isWhatsAppReady, saveWhatsAppSettings, type WhatsAppSettings } from '@/server/settings';
 import { buildAlert, type AlertMessage } from '@/server/whatsapp/message';
-import { createTemplate, getTemplateStatus, registerNumber, sendAlert } from '@/server/whatsapp/providers';
+import { createTemplate, detectTelegramChatId, getTemplateStatus, registerNumber, sendAlert } from '@/server/whatsapp/providers';
 
 // Nothing here may put a credential into a message, a log line or the page.
 
@@ -55,7 +55,7 @@ export async function saveWhatsApp(_: ActionState | null, formData: FormData): P
     await requirePermission('settings');
     const f = readForm(formData);
     const provider = f.raw('provider');
-    if (provider !== 'none' && provider !== 'greenapi' && provider !== 'meta' && provider !== 'callmebot') {
+    if (provider !== 'none' && provider !== 'telegram' && provider !== 'greenapi' && provider !== 'meta' && provider !== 'callmebot') {
       return failure('Choose how alerts are sent.');
     }
 
@@ -63,10 +63,27 @@ export async function saveWhatsApp(_: ActionState | null, formData: FormData): P
     // Details of the other service, or of both when alerts are off, stay for next time.
     const next: WhatsAppSettings = { ...stored, provider, enabled: true };
 
-    if (provider !== 'none') {
+    if (provider !== 'none' && provider !== 'telegram') {
       const recipient = internationalDigits(f.raw('recipient'));
       if (recipient) next.recipient = recipient;
       else f.fail('recipient', 'Enter the number with its country code, for example +20 100 123 4567.');
+    }
+
+    if (provider === 'telegram') {
+      next.telegramBotToken = readSecret(f, 'telegramBotToken', stored.telegramBotToken, (value) =>
+        /^\d{6,15}:[A-Za-z0-9_-]{25,80}$/.test(value) ? null : 'Copy the full bot token from @BotFather (looks like 123456789:ABCdef...).'
+      );
+      const chatId = f.raw('telegramChatId').replace(/\s/g, '');
+      if (chatId && !/^-?\d{5,20}$/.test(chatId)) {
+        f.fail('telegramChatId', 'Enter a numeric Telegram chat ID, or leave blank and click "Detect chat ID" after saving.');
+      } else {
+        next.telegramChatId = chatId;
+      }
+      // If bot token is present and chat ID is blank, try detecting it automatically right away!
+      if (!f.invalid && next.telegramBotToken && !next.telegramChatId) {
+        const found = await detectTelegramChatId(next.telegramBotToken);
+        if (found.ok) next.telegramChatId = found.chatId;
+      }
     }
 
     if (provider === 'meta') {
@@ -157,8 +174,32 @@ export async function sendTestAlert(_state: ActionState | null, _form: FormData)
     const result = await sendAlert(settings, testAlert(), { plainText: true });
     if (!result.ok) return failure(result.error);
     await sendMissedAlerts();
-    const service = settings.provider === 'meta' ? 'WhatsApp' : settings.provider === 'greenapi' ? 'Green API' : 'CallMeBot';
-    return success(`${service} accepted the test alert for +${settings.recipient}. It should arrive within a minute.`);
+    const service =
+      settings.provider === 'meta'
+        ? 'WhatsApp'
+        : settings.provider === 'telegram'
+          ? 'Telegram'
+          : settings.provider === 'greenapi'
+            ? 'Green API'
+            : 'CallMeBot';
+    const dest = settings.provider === 'telegram' ? `chat ${settings.telegramChatId}` : `+${settings.recipient}`;
+    return success(`${service} accepted the test alert for ${dest}. It should arrive within seconds.`);
+  });
+}
+
+export async function detectTelegramChat(_state: ActionState | null, _form: FormData): Promise<ActionState> {
+  return runAction(async () => {
+    await requirePermission('settings');
+    const settings = await getWhatsAppSettings();
+    if (settings.provider !== 'telegram' || !settings.telegramBotToken) {
+      return failure('Save your Telegram bot token first.');
+    }
+    const found = await detectTelegramChatId(settings.telegramBotToken);
+    if (!found.ok) return failure(found.error);
+    await saveWhatsAppSettings({ ...settings, telegramChatId: found.chatId });
+    refresh();
+    await sendMissedAlerts();
+    return success(`Connected to Telegram chat "${found.title}" (${found.chatId}). Send a test alert below!`);
   });
 }
 
