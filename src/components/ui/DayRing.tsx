@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Dictionary } from '@/i18n/dictionaries';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 const HOURS = 24;
 const HOUR_MS = 420;
@@ -28,13 +29,17 @@ export function DayRing({
   // Finished by default: that is what visitors without animation or script see.
   const [hour, setHour] = useState(HOURS);
   const [playing, setPlaying] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const phase = PHASE_END.findIndex((end) => hour <= end);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !('IntersectionObserver' in window) || reducedMotion) {
+      setPlaying(false);
+      setHour(HOURS);
+      return;
+    }
     setHour(0);
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -46,7 +51,7 @@ export function DayRing({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (!playing) return;
@@ -66,7 +71,7 @@ export function DayRing({
   return (
     <div>
       <div ref={ref} aria-hidden="true" className="relative mx-auto w-full max-w-[480px]">
-        <div className="absolute inset-[12%] rounded-full bg-amber-500/[0.12] blur-[70px]" />
+        <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(245,158,11,0.14),transparent_72%)]" />
         <svg viewBox="0 0 440 440" className="relative block h-auto w-full">
           <Ring hour={hour} />
           <g transform={rtl ? 'matrix(-1 0 0 1 440 0)' : undefined}>
@@ -81,7 +86,7 @@ export function DayRing({
         </svg>
       </div>
 
-      <div role="group" aria-label={label} className="mx-auto mt-8 grid max-w-[480px] grid-cols-5 gap-2">
+      <div role="group" aria-label={label} className="mx-auto mt-8 grid max-w-[480px] grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-2">
         {phases.map((item, i) => {
           const from = i === 0 ? -1 : PHASE_END[i - 1];
           const done = Math.min(1, Math.max(0, (hour - from) / (PHASE_END[i] - from)));
@@ -91,9 +96,9 @@ export function DayRing({
               type="button"
               onClick={() => pick(i)}
               aria-pressed={i === phase}
-              className={`pb-1 text-start text-xs transition-colors ${i === phase ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+              className={`rounded-md py-1.5 text-start text-xs font-medium transition-colors ${i === phase ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
             >
-              <span className="mb-2.5 block h-0.5 overflow-hidden rounded-full bg-white/10">
+              <span className="mb-2.5 block h-0.5 overflow-hidden rounded-full bg-white/15">
                 <span
                   className="block h-full origin-left rounded-full bg-brand-accent transition-transform duration-300 rtl:origin-right"
                   style={{ transform: `scaleX(${done})` }}
@@ -106,10 +111,11 @@ export function DayRing({
       </div>
 
       {/* All texts share one cell, so the page doesn't move when the phase changes. */}
-      <div className="mx-auto mt-4 grid max-w-[480px] text-sm leading-relaxed text-zinc-300">
+      <div aria-live="polite" className="mx-auto mt-4 grid max-w-[480px] text-sm leading-relaxed text-zinc-300">
         {phases.map((item, i) => (
           <p
             key={item.id}
+            aria-hidden={i !== phase}
             className={`col-start-1 row-start-1 transition-opacity duration-300 ${i === phase ? 'opacity-100' : 'invisible opacity-0'}`}
           >
             {item.text}

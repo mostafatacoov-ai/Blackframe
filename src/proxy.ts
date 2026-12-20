@@ -100,6 +100,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API routes and any file with an extension (images, icons, etc.).
-  matcher: ['/((?!_next|api|.*\\..*).*)'],
+  // Always run on /admin (even paths containing dots) and skip Next internals, API routes and public files with extensions.
+  matcher: ['/admin/:path*', '/((?!_next|api|.*\\..*).*)'],
 };

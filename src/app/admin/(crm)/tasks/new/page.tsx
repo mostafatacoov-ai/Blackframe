@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { TaskForm } from '@/components/admin/tasks/TaskForm';
 import { taskHome, TASK_LINK_KINDS, type TaskLink } from '@/components/admin/tasks/task-links';
 import { PageHeader } from '@/components/admin/ui';
+import type { Area } from '@/lib/crm/areas';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices, projectChoices } from '@/server/lookups';
@@ -16,6 +18,11 @@ export default async function NewTaskPage({
 }) {
   const user = await requirePermission('tasks');
   const params = await searchParams;
+  const allowedAreas: Area[] = [
+    ...(hasPermission(user, 'web') ? (['web'] as const) : []),
+    ...(hasPermission(user, 'printing') ? (['printing'] as const) : []),
+  ];
+  const canClients = hasPermission(user, 'clients');
 
   // ?project=, ?client= or ?request=
   let link: TaskLink | null = null;
@@ -27,9 +34,9 @@ export default async function NewTaskPage({
 
   const [people, project, client, request] = await Promise.all([
     assigneeChoices(),
-    projectChoices(),
-    clientChoices(),
-    requestChoices(),
+    projectChoices(allowedAreas),
+    canClients ? clientChoices() : Promise.resolve([]),
+    requestChoices(allowedAreas),
   ]);
 
   return (

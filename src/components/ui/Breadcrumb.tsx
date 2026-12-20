@@ -7,7 +7,7 @@ export function Breadcrumb({ lang, home, here }: { lang: Locale; home: string; h
     <nav aria-label={`${home} / ${here}`} className="mb-8">
       <ol className="flex items-center gap-2 text-sm text-zinc-400">
         <li>
-          <Link href={`/${lang}`} className="transition-colors hover:text-white">
+          <Link href={`/${lang}`} className="inline-block py-1.5 transition-colors hover:text-white">
             {home}
           </Link>
         </li>

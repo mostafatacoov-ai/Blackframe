@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import type { UserRole } from '@/lib/crm/constants';
-import { resolvePermissions, serializePermissions, type Permissions } from '@/lib/crm/permissions';
+import { isPermissionSubset, resolvePermissions, serializePermissions, type Permissions } from '@/lib/crm/permissions';
 import { SESSION_COOKIE } from '@/lib/crm/session-cookie';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './auth/password';
 import { hashToken, IDLE_DAYS } from './auth/session';
@@ -133,7 +133,7 @@ export type MemberChange =
  * non-admin accounts, but can never modify an admin or grant the admin role.
  */
 const changeMember = (
-  change: { id: number; actorId: number; keepsOwner: boolean; nextRole?: UserRole },
+  change: { id: number; actorId: number; keepsOwner: boolean; nextRole?: UserRole; nextPermissions?: Permissions },
   apply: (tx: Db) => Promise<unknown>
 ): Promise<MemberChange> =>
   transaction(async (tx) => {
@@ -149,11 +149,20 @@ const changeMember = (
     const actorPerms = resolvePermissions(actor.role, actor.permissions);
     if (!actorIsAdmin && !actorPerms.settings) return 'denied';
 
-    const target = await tx.row<{ id: number; role: UserRole }>('SELECT id, role FROM users WHERE id = ? FOR UPDATE', [change.id]);
+    const target = await tx.row<{ id: number; role: UserRole; permissions: string | null }>(
+      'SELECT id, role, permissions FROM users WHERE id = ? FOR UPDATE',
+      [change.id]
+    );
     if (!target) return 'missing';
 
-    // Only an Admin can touch an Admin account or grant the Admin role.
-    if (!actorIsAdmin && (target.role === 'owner' || change.nextRole === 'owner')) return 'denied';
+    // Only an Admin can touch an Admin, grant Admin, touch a user with permissions they lack, or grant permissions they lack.
+    if (!actorIsAdmin) {
+      if (target.role === 'owner' || change.nextRole === 'owner') return 'denied';
+      const targetPerms = resolvePermissions(target.role, target.permissions);
+      const actorView = { role: actor.role, permissions: actorPerms };
+      if (!isPermissionSubset(actorView, targetPerms)) return 'denied';
+      if (change.nextPermissions && !isPermissionSubset(actorView, change.nextPermissions)) return 'denied';
+    }
     if (!change.keepsOwner && target.role === 'owner' && owners.every((o) => o.id === change.id)) return 'last-owner';
 
     await apply(tx);
@@ -166,14 +175,16 @@ export const updateMember = (
   values: { name: string; email: string; role: UserRole; permissions: Permissions },
   actorId: number
 ) =>
-  changeMember({ id, actorId, keepsOwner: values.role === 'owner', nextRole: values.role }, (tx) =>
-    tx.run('UPDATE users SET name = ?, email = ?, role = ?, permissions = ? WHERE id = ?', [
-      values.name,
-      values.email,
-      values.role,
-      serializePermissions(values.role, values.permissions),
-      id,
-    ])
+  changeMember(
+    { id, actorId, keepsOwner: values.role === 'owner', nextRole: values.role, nextPermissions: values.permissions },
+    (tx) =>
+      tx.run('UPDATE users SET name = ?, email = ?, role = ?, permissions = ? WHERE id = ?', [
+        values.name,
+        values.email,
+        values.role,
+        serializePermissions(values.role, values.permissions),
+        id,
+      ])
   );
 
 /** Deactivating also signs the person out everywhere. */

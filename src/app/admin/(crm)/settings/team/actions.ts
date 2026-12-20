@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { failure, success, type ActionState } from '@/lib/crm/action-state';
 import { USER_ROLES } from '@/lib/crm/constants';
-import { ALL_PERMISSIONS, PERMISSION_KEYS, type Permissions } from '@/lib/crm/permissions';
+import { ALL_PERMISSIONS, isPermissionSubset, PERMISSION_KEYS, type Permissions } from '@/lib/crm/permissions';
 import { runAction } from '@/server/action';
 import { hashPassword } from '@/server/auth/password';
 import { requirePermission } from '@/server/auth/session';
@@ -60,6 +60,8 @@ export async function addMember(_: ActionState | null, formData: FormData): Prom
     const password = users.readNewPassword(f, formData);
     if (member.role === 'owner' && actor.role !== 'owner') {
       f.fail('role', 'Only an admin can create another admin account.');
+    } else if (!isPermissionSubset(actor, member.permissions)) {
+      return failure('You can only grant permissions that your own account already holds.');
     }
     if (f.invalid) return f.error();
 
@@ -90,6 +92,8 @@ export async function updateMember(_: ActionState | null, formData: FormData): P
     if (!id) return failure(GONE);
     if (values.role === 'owner' && actor.role !== 'owner') {
       f.fail('role', 'Only an admin can assign the admin role.');
+    } else if (!isPermissionSubset(actor, values.permissions)) {
+      return failure('You can only grant permissions that your own account already holds.');
     }
     if (f.invalid) return f.error();
 

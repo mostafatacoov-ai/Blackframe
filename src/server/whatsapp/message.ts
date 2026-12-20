@@ -27,6 +27,10 @@ export interface AlertMessage {
   privateText: string;
   /** Whether `parameters` hold everything the client wrote, with nothing cut off. */
   complete: boolean;
+  /** Trusted CRM URL for interactive buttons (never parsed from untrusted text). */
+  crmUrl: string | null;
+  /** Trusted WhatsApp reply URL for interactive buttons (never parsed from untrusted text). */
+  replyUrl: string | null;
 }
 
 const REQUESTS_URL = `${siteConfig.url}/admin/requests/`;
@@ -82,6 +86,8 @@ export function buildAlert(request: AlertRequest): AlertMessage {
   const extras = Object.entries(request.extra).map(([label, value]) => `${label}: ${value}`);
   const details = [...extras, request.message ?? ''].filter(Boolean).join(' | ');
   const digits = request.phone ? internationalDigits(request.phone) : null;
+  const replyUrl = digits ? `https://wa.me/${digits}` : null;
+  const crmUrl = request.id === null ? null : `${REQUESTS_URL}${request.id}`;
 
   const text = [
     `*${request.is24h ? '⚡ New 24-hour request' : 'New request'}* ${ref}`,
@@ -94,8 +100,8 @@ export function buildAlert(request: AlertRequest): AlertMessage {
     '',
     (request.message ?? '').slice(0, 1500),
     '',
-    digits ? `Reply: https://wa.me/${digits}` : null,
-    request.id === null ? null : `CRM: ${REQUESTS_URL}${request.id}`,
+    replyUrl ? `Reply: ${replyUrl}` : null,
+    crmUrl ? `CRM: ${crmUrl}` : null,
   ]
     .filter((line) => line !== null)
     .join('\n');
@@ -108,6 +114,8 @@ export function buildAlert(request: AlertRequest): AlertMessage {
     complete: [who, contact, details].every((value, i) => inline(value, Infinity) === parameters[i + 2]),
     // Meta doesn't accept an empty value; the CRM sends unknown ids to the request list.
     buttonSuffix: request.id === null ? 'all' : String(request.id),
+    crmUrl,
+    replyUrl,
     text,
     privateText: [
       `*${request.is24h ? '⚡ New 24-hour request' : 'New request'}* ${ref}`,

@@ -1,5 +1,6 @@
 import 'server-only';
-import { requestRef, SERVICE_TYPES, labelOf, type Priority, type TaskStatus } from '@/lib/crm/constants';
+import { areaOf, type Area } from '@/lib/crm/areas';
+import { requestRef, SERVICE_TYPES, labelOf, type Priority, type ServiceType, type TaskStatus } from '@/lib/crm/constants';
 import { addDays, startOfDay, today } from '@/lib/crm/dates';
 import type { TaskLink, TaskLinkKind } from '@/components/admin/tasks/task-links';
 import { db, like, type Db } from './db';
@@ -132,11 +133,13 @@ export function taskLink(task: Pick<Task, 'project_id' | 'client_id' | 'request_
   return null;
 }
 
-export async function requestChoices(): Promise<Choice[]> {
-  const rows = await db.rows<{ id: number; name: string; type: string }>(
+export async function requestChoices(areas?: Area[]): Promise<Choice[]> {
+  if (areas && areas.length === 0) return [];
+  const rows = await db.rows<{ id: number; name: string; type: ServiceType }>(
     'SELECT r.id, r.name, r.type FROM requests r ORDER BY r.id DESC LIMIT 2000'
   );
-  return rows.map((r) => ({
+  const filtered = areas ? rows.filter((r) => areas.includes(areaOf(r.type))) : rows;
+  return filtered.map((r) => ({
     value: String(r.id),
     label: r.name,
     hint: `${requestRef(r.id)} · ${labelOf(SERVICE_TYPES, r.type)}`,

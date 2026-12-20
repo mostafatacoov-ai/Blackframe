@@ -63,13 +63,22 @@ export function Services({ dict }: { dict: Dictionary['services'] }) {
                         </li>
                       ))}
                     </ul>
-                    {item.id === 'print3d' && (
+                    {item.id === 'print3d' ? (
                       <a
                         href="#printing"
-                        className="mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-white transition-colors hover:text-brand-accent"
+                        className="mt-6 inline-flex items-center gap-1.5 self-start py-1 text-sm font-semibold text-white transition-colors hover:text-brand-accent"
                       >
                         {dict.print3d_link}
                         <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                      </a>
+                    ) : (
+                      <a
+                        href="#contact"
+                        className="mt-auto inline-flex items-center gap-1.5 self-start pt-6 text-sm font-medium text-zinc-300 transition-colors hover:text-brand-accent"
+                      >
+                        {dict.inquire_link}
+                        <span className="sr-only">: {item.title}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
                       </a>
                     )}
                   </div>
@@ -80,7 +89,7 @@ export function Services({ dict }: { dict: Dictionary['services'] }) {
         </SpotlightGroup>
 
         <div className="reveal mt-12 flex flex-col items-center gap-5 sm:flex-row sm:justify-center">
-          <span className="text-xs font-medium uppercase tracking-[0.2em] text-zinc-500">{dict.stack_label}</span>
+          <span className="text-xs font-medium uppercase tracking-[0.2em] text-zinc-400">{dict.stack_label}</span>
           <ul className="flex flex-wrap justify-center gap-2" dir="ltr">
             {stack.map((tech) => (
               <li key={tech} className="chip font-mono text-[12px]">

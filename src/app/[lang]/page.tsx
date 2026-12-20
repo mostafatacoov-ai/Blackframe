@@ -32,8 +32,8 @@ export default async function HomePage({ params }: { params: Params }) {
   return (
     <>
       <JsonLd data={homeGraph(lang, dict, questions)} />
-      <Hero dict={dict.hero} />
-      <Clients dict={dict.clients} />
+      <Hero dict={dict.hero} pauseLabel={dict.common.pause} playLabel={dict.common.play} />
+      <Clients dict={dict.clients} pauseLabel={dict.common.pause} playLabel={dict.common.play} />
       {offer24.enabled && <Offer lang={lang} dict={dict.offer} page={dict.offer_page} />}
       <Services dict={dict.services} />
       <Work lang={lang} dict={dict.work} />

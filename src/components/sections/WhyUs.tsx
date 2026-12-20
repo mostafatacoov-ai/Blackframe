@@ -38,7 +38,10 @@ const code: Token[][] = [
 export function WhyUs({ dict }: { dict: Dictionary['why'] }) {
   return (
     <section id="why-us" className="section isolate border-t border-white/[0.06]">
-      <div aria-hidden="true" className="absolute inset-x-0 top-1/3 -z-10 mx-auto h-[400px] max-w-3xl rounded-full bg-sky-500/[0.06] blur-[140px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(640px_360px_at_50%_42%,rgba(56,189,248,0.08),transparent_70%)]"
+      />
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
           <SectionHeading eyebrow={dict.eyebrow} title={dict.title} subtitle={dict.subtitle} />

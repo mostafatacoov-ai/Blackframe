@@ -8,7 +8,7 @@ import { ProjectTable } from '@/components/admin/projects/ProjectTable';
 import { LinkedTasks } from '@/components/admin/tasks/LinkedTasks';
 import { Timeline } from '@/components/admin/Timeline';
 import { Badge, Details, EmptyState, PageHeader, Panel, StatusBadge, TableScroll } from '@/components/admin/ui';
-import { requestHref } from '@/lib/crm/areas';
+import { areaOf, requestHref } from '@/lib/crm/areas';
 import { CLIENT_STATUSES, REQUEST_SOURCES, REQUEST_STATUSES, SERVICE_TYPES, labelOf, requestRef } from '@/lib/crm/constants';
 import { formatDate, today } from '@/lib/crm/dates';
 import { internationalDigits, telUrl } from '@/lib/crm/phone';
@@ -34,10 +34,16 @@ export default async function ClientPage({ params }: Props) {
   const client = id ? await getClient(id) : null;
   if (!client) notFound();
 
-  const [projects, requests] = await Promise.all([
-    listProjects({ clientId: client.id }, { withMoney: isOwner }),
-    clientRequests(client.id),
+  const canWeb = hasPermission(user, 'web');
+  const canPrinting = hasPermission(user, 'printing');
+  const canTasks = hasPermission(user, 'tasks');
+
+  const [allProjects, allRequests] = await Promise.all([
+    canWeb || canPrinting ? listProjects({ clientId: client.id }, { withMoney: isOwner }) : Promise.resolve([]),
+    canWeb || canPrinting ? clientRequests(client.id) : Promise.resolve([]),
   ]);
+  const projects = allProjects.filter((project) => hasPermission(user, areaOf(project.type)));
+  const requests = allRequests.filter((request) => hasPermission(user, areaOf(request.type)));
 
   return (
     <>
@@ -58,30 +64,36 @@ export default async function ClientPage({ params }: Props) {
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-5">
-          <Panel
-            title="Projects and print orders"
-            actions={
-              <>
-                <Link href={`/admin/printing/projects/new?client=${client.id}`} className="crm-btn-ghost">
-                  New print order
-                </Link>
-                <Link href={`/admin/web/projects/new?client=${client.id}`} className="crm-btn-secondary">
-                  New project
-                </Link>
-              </>
-            }
-            flush
-          >
-            {projects.length ? (
-              <ProjectTable projects={projects} now={new Date()} area={null} showBudget={isOwner} />
-            ) : (
-              <EmptyState title="No projects yet">Start one when the work is agreed.</EmptyState>
-            )}
-          </Panel>
+          {(canWeb || canPrinting) && (
+            <Panel
+              title="Projects and print orders"
+              actions={
+                <>
+                  {canPrinting && (
+                    <Link href={`/admin/printing/projects/new?client=${client.id}`} className="crm-btn-ghost">
+                      New print order
+                    </Link>
+                  )}
+                  {canWeb && (
+                    <Link href={`/admin/web/projects/new?client=${client.id}`} className="crm-btn-secondary">
+                      New project
+                    </Link>
+                  )}
+                </>
+              }
+              flush
+            >
+              {projects.length ? (
+                <ProjectTable projects={projects} now={new Date()} area={null} showBudget={isOwner} />
+              ) : (
+                <EmptyState title="No projects yet">Start one when the work is agreed.</EmptyState>
+              )}
+            </Panel>
+          )}
 
           {isOwner && <ClientMoney clientId={client.id} />}
 
-          <LinkedTasks link={{ kind: 'client', id: client.id }} />
+          {canTasks && <LinkedTasks link={{ kind: 'client', id: client.id }} />}
 
           {requests.length > 0 && (
             <Panel title="Requests" flush>

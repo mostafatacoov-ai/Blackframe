@@ -19,8 +19,8 @@ html[lang='ar'] {
   --font-display-stack: var(--font-arabic), var(--font-space-grotesk), system-ui, sans-serif;
 }
 
-/* Letter-spacing breaks the joins of Arabic script. */
-html[lang='ar'] [class*='tracking-'] {
+/* Letter-spacing breaks the joins of Arabic script (including custom component classes). */
+html[lang='ar'] *:not([dir='ltr']):not([lang='en']) {
   letter-spacing: 0 !important;
 }
 
@@ -35,7 +35,7 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-sans-stack);
-  overflow-x: hidden;
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
 }
 
@@ -78,7 +78,7 @@ body {
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all duration-300 will-change-transform disabled:pointer-events-none disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-300 disabled:pointer-events-none disabled:opacity-60;
   }
   .btn-primary {
     @apply btn bg-white text-black shadow-[0_0_0_0_rgba(245,158,11,0)] hover:-translate-y-0.5 hover:bg-brand-accent hover:shadow-[0_10px_40px_-10px_rgba(245,158,11,0.7)];
@@ -196,7 +196,8 @@ body {
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
-.reveal.is-visible {
+.reveal.is-visible,
+.reveal:focus-within {
   opacity: 1;
   transform: none;
 }
@@ -224,8 +225,10 @@ body {
   }
 }
 
-/* Marquee pauses on hover. */
-.marquee-track:hover {
+/* Marquee pauses on hover, keyboard focus, or user pause toggle. */
+.marquee-track:hover,
+.marquee-track:focus-within,
+.marquee-track[data-paused='true'] {
   animation-play-state: paused;
 }
 

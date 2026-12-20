@@ -23,23 +23,27 @@ interface PrintingProps {
 export function Printing({ lang, dict, page, home }: PrintingProps) {
   const wa = whatsappLink(dict.whatsapp_message);
   const [Title, Part, Item] = home ? (['h1', 'h2', 'h3'] as const) : (['h2', 'h3', 'h4'] as const);
+  const foldReveal = home ? '' : 'reveal';
 
   return (
     <section id="printing" className={`section isolate overflow-hidden ${home ? '!pt-32 lg:!pt-36' : 'border-t border-white/[0.06]'}`}>
-      <div aria-hidden="true" className="absolute -top-24 end-0 -z-10 h-[520px] w-[620px] rounded-full bg-amber-500/[0.06] blur-[150px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(620px_480px_at_85%_12%,rgba(245,158,11,0.08),transparent_70%)]"
+      />
 
       <div className="container-x">
         {home && <Breadcrumb lang={lang} home={home} here={page.crumb} />}
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6 xl:pe-6">
-            <div className="reveal">
+            <div className={foldReveal}>
               <p className="eyebrow">{dict.eyebrow}</p>
               <Title className="heading-lg mt-5 text-balance">{home ? page.title : dict.title}</Title>
               <p className="mt-6 text-lg leading-relaxed text-zinc-300">{home ? page.p1 : dict.p1}</p>
               <p className="mt-4 leading-relaxed text-zinc-400">{dict.p2}</p>
             </div>
 
-            <div className="reveal mt-8">
+            <div className={`${foldReveal} mt-8`}>
               <p className="text-sm text-zinc-400">{dict.files_label}</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {FORMATS.map((format) => (
@@ -51,7 +55,7 @@ export function Printing({ lang, dict, page, home }: PrintingProps) {
               </ul>
             </div>
 
-            <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className={`${foldReveal} mt-9 flex flex-col gap-3 sm:flex-row`}>
               <ContactLink preset="print3d" className="btn-primary group">
                 {dict.btn_form}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
@@ -65,7 +69,7 @@ export function Printing({ lang, dict, page, home }: PrintingProps) {
             </div>
           </div>
 
-          <div className="reveal lg:col-span-6">
+          <div className={`${foldReveal} lg:col-span-6`}>
             <PrinterStage label={dict.scene_label} pauseLabel={dict.pause} playLabel={dict.play}>
               <PrinterIllustration className="h-full w-full" />
             </PrinterStage>

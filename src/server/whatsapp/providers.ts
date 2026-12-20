@@ -163,12 +163,10 @@ async function sendTelegram(settings: WhatsAppSettings, message: AlertMessage): 
   const base = (whatsappApiBase() ?? 'https://api.telegram.org').replace(/\/+$/, '');
   const url = `${base}/bot${encodeURIComponent(settings.telegramBotToken)}/sendMessage`;
 
-  // Extract optional WhatsApp reply link and CRM link to show as one-tap inline buttons.
+  // Use explicit structured URLs rather than parsing message text so visitor input cannot hijack buttons.
   const buttons: { text: string; url: string }[] = [];
-  const waMatch = message.text.match(/Reply:\s*(https:\/\/wa\.me\/\d+)/);
-  if (waMatch) buttons.push({ text: '💬 Reply on WhatsApp', url: waMatch[1] });
-  const crmMatch = message.text.match(/CRM:\s*(https?:\/\/\S+)/);
-  if (crmMatch) buttons.push({ text: '📂 Open in CRM', url: crmMatch[1] });
+  if (message.replyUrl) buttons.push({ text: '💬 Reply on WhatsApp', url: message.replyUrl });
+  if (message.crmUrl) buttons.push({ text: '📂 Open in CRM', url: message.crmUrl });
 
   try {
     const response = await fetch(url, {

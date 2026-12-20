@@ -2,7 +2,7 @@
 
 import { Component, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, ShaderMaterial, type Points } from 'three';
 
 /* ------------------------------------------------------------------
    Shape sampling: each shape is a list of weighted 2D primitives.
@@ -253,7 +253,7 @@ const fragmentShader = /* glsl */ `
 const MORPH_SECONDS = 1.8;
 
 function Particles({ stage, reducedMotion }: { stage: number; reducedMotion: boolean }) {
-  const pointsRef = useRef<THREE.Points>(null);
+  const pointsRef = useRef<Points>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const invalidate = useThree((state) => state.invalidate);
   const initial = useRef({ stage, reducedMotion });
@@ -263,32 +263,32 @@ function Particles({ stage, reducedMotion }: { stage: number; reducedMotion: boo
 
   const geometry = useMemo(() => {
     const { stage: s, reducedMotion: rm } = initial.current;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-    g.setAttribute('aFrom', new THREE.BufferAttribute(rm ? shapes[s].slice() : buildScatter(count), 3));
-    g.setAttribute('aTo', new THREE.BufferAttribute(shapes[s].slice(), 3));
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(count * 3), 3));
+    g.setAttribute('aFrom', new BufferAttribute(rm ? shapes[s].slice() : buildScatter(count), 3));
+    g.setAttribute('aTo', new BufferAttribute(shapes[s].slice(), 3));
     const r = new Float32Array(count);
     for (let i = 0; i < count; i++) r[i] = rand();
-    g.setAttribute('aRand', new THREE.BufferAttribute(r, 1));
+    g.setAttribute('aRand', new BufferAttribute(r, 1));
     return g;
   }, [count, shapes]);
 
   const material = useMemo(
     () =>
-      new THREE.ShaderMaterial({
+      new ShaderMaterial({
         uniforms: {
           uProgress: { value: initial.current.reducedMotion ? 1 : 0 },
           uTime: { value: 0 },
           uSize: { value: count < 3000 ? 3.0 : 2.6 },
           uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-          uColorA: { value: new THREE.Color('#fbbf24') },
-          uColorB: { value: new THREE.Color('#38bdf8') },
+          uColorA: { value: new Color('#fbbf24') },
+          uColorB: { value: new Color('#38bdf8') },
         },
         vertexShader,
         fragmentShader,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: AdditiveBlending,
       }),
     [count]
   );
@@ -302,8 +302,8 @@ function Particles({ stage, reducedMotion }: { stage: number; reducedMotion: boo
       isFirstStage.current = false;
       return;
     }
-    const from = geometry.getAttribute('aFrom') as THREE.BufferAttribute;
-    const to = geometry.getAttribute('aTo') as THREE.BufferAttribute;
+    const from = geometry.getAttribute('aFrom') as BufferAttribute;
+    const to = geometry.getAttribute('aTo') as BufferAttribute;
     (from.array as Float32Array).set(to.array as Float32Array);
     (to.array as Float32Array).set(shapes[stage % shapes.length]);
     from.needsUpdate = true;
@@ -366,7 +366,9 @@ class SilentBoundary extends Component<{ children: ReactNode }, { failed: boolea
 function hasWebGL() {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
   } catch {
     return false;
   }

@@ -69,5 +69,11 @@ export const isAdmin = (user: { role: UserRole }) => user.role === 'owner';
 export const hasPermission = (user: { role: UserRole; permissions: Permissions }, key: PermissionKey): boolean =>
   user.role === 'owner' || Boolean(user.permissions[key]);
 
+/** True if every permission enabled in `target` is also held by `actor` (Admins always pass). */
+export const isPermissionSubset = (
+  actor: { role: UserRole; permissions: Permissions },
+  target: Permissions
+): boolean => actor.role === 'owner' || PERMISSION_KEYS.every((key) => !target[key] || Boolean(actor.permissions[key]));
+
 export const enabledPermissions = (role: UserRole, permissions: Permissions): PermissionMeta[] =>
   role === 'owner' ? PERMISSION_LIST : PERMISSION_LIST.filter((p) => permissions[p.key]);

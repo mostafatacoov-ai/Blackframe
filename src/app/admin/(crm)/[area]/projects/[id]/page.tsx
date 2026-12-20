@@ -22,9 +22,11 @@ import { readArea, type RecordParams } from '../../area';
 
 export async function generateMetadata({ params }: RecordParams): Promise<Metadata> {
   const user = await requireUser();
+  const area = await readArea(params);
   const id = parseId((await params).id);
   const project = id ? await getProject(id, hasPermission(user, 'finance')) : null;
-  return { title: project?.name ?? 'Project' };
+  if (!project || areaOf(project.type) !== area) return { title: 'Project' };
+  return { title: project.name };
 }
 
 export default async function ProjectPage({ params }: RecordParams) {
@@ -109,7 +111,7 @@ export default async function ProjectPage({ params }: RecordParams) {
               </p>
             </Panel>
           )}
-          <LinkedTasks link={{ kind: 'project', id: project.id }} />
+          {hasPermission(user, 'tasks') && <LinkedTasks link={{ kind: 'project', id: project.id }} />}
           {isOwner && <ProjectMoney project={project} />}
         </div>
 

@@ -24,7 +24,7 @@ export function Process({ dict }: { dict: Dictionary['process'] }) {
                 0{i + 1}
               </span>
               <div className="card group mt-6 flex flex-1 flex-col p-6 transition-colors duration-300 hover:border-white/20 lg:text-center">
-                <span className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500">
+                <span className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-400">
                   {dict.step} {i + 1}
                 </span>
                 <h3 className="mt-2 font-display text-xl font-semibold text-white">{step.title}</h3>

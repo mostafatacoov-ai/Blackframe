@@ -12,7 +12,7 @@ import {
   LEAVE_STATUSES,
   USER_ROLES,
 } from '@/lib/crm/constants';
-import { ALL_PERMISSIONS, hasPermission, PERMISSION_KEYS, type Permissions } from '@/lib/crm/permissions';
+import { ALL_PERMISSIONS, hasPermission, isPermissionSubset, PERMISSION_KEYS, type Permissions } from '@/lib/crm/permissions';
 import { runAction } from '@/server/action';
 import { hashPassword } from '@/server/auth/password';
 import { requirePermission } from '@/server/auth/session';
@@ -69,9 +69,12 @@ export async function createEmployee(_: ActionState | null, formData: FormData):
 
     const values = readEmployee(f, wantsLogin);
     const loginRole = wantsLogin ? f.option('login_role', 'CRM role', USER_ROLES, 'staff') : 'staff';
+    const loginPermissions = wantsLogin ? readPermissions(f, loginRole) : null;
     const loginPassword = wantsLogin ? users.readNewPassword(f, formData, 'login_password') : '';
     if (wantsLogin && loginRole === 'owner' && actor.role !== 'owner') {
       f.fail('login_role', 'Only an admin can create another admin account.');
+    } else if (wantsLogin && loginPermissions && !isPermissionSubset(actor, loginPermissions)) {
+      return failure('You can only grant permissions that your own account already holds.');
     }
     if (f.invalid) return f.error();
 
@@ -80,13 +83,13 @@ export async function createEmployee(_: ActionState | null, formData: FormData):
     try {
       id = await transaction(async (tx) => {
         let userId = values.user_id;
-        if (wantsLogin && values.email) {
+        if (wantsLogin && values.email && loginPermissions) {
           userId = await users.insertMember(
             {
               name: values.name.slice(0, 120),
               email: values.email,
               role: loginRole,
-              permissions: readPermissions(f, loginRole),
+              permissions: loginPermissions,
               passwordHash,
             },
             tx

@@ -25,7 +25,7 @@ export function Faq({ eyebrow, title, subtitle, questions }: FaqProps) {
           {questions.map(({ q, a }) => (
             <details key={q} className="group border-b border-white/10">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-start [&::-webkit-details-marker]:hidden">
-                <h3 className="font-display text-lg font-semibold text-white transition-colors group-hover:text-brand-accent sm:text-xl">
+                <h3 className="font-display text-lg font-semibold text-white transition-colors group-hover:text-brand-accent group-open:text-brand-accent sm:text-xl">
                   {q}
                 </h3>
                 <span

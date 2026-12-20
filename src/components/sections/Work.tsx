@@ -6,7 +6,6 @@ import { ArrowRight, ArrowUpRight, Lock, Plus, Star } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { Locale } from '@/config/site';
 import { projects, type Project, type ProjectCategory } from '@/data/projects';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 
 type Filter = 'all' | ProjectCategory;
 const FILTERS: Filter[] = ['all', 'corporate', 'ecommerce', 'platform'];
@@ -26,7 +25,14 @@ export function Work({ lang, dict }: { lang: Locale; dict: Dictionary['work'] })
     <section id="work" className="section border-t border-white/[0.06] bg-gradient-to-b from-white/[0.015] to-transparent">
       <div className="container-x">
         <div className="flex flex-col gap-10">
-          <SectionHeading eyebrow={dict.eyebrow} title={dict.title} subtitle={dict.subtitle} />
+          <div className="reveal max-w-3xl">
+            <p className="eyebrow">{dict.eyebrow}</p>
+            <h2 className="heading-lg mt-5 text-balance">{dict.title}</h2>
+            <p className="mt-5 text-base leading-relaxed text-zinc-400 sm:text-lg">
+              {dict.subtitle}
+              <span className="hidden [@media(hover:hover)]:inline"> {dict.hover_hint}</span>
+            </p>
+          </div>
           <div role="group" aria-label={dict.eyebrow} className="reveal flex flex-wrap gap-2">
             {FILTERS.filter((f) => counts[f] > 0).map((f) => (
               <button
@@ -34,23 +40,26 @@ export function Work({ lang, dict }: { lang: Locale; dict: Dictionary['work'] })
                 type="button"
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all duration-300 ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                   filter === f
                     ? 'border-white bg-white text-black'
-                    : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/30 hover:text-white'
+                    : 'border-white/20 bg-white/[0.03] text-zinc-200 hover:border-white/40 hover:text-white'
                 }`}
               >
                 {dict.filters[f]}
-                <span className={`text-xs ${filter === f ? 'text-black/50' : 'text-zinc-500'}`}>{counts[f]}</span>
+                <span className={`text-xs ${filter === f ? 'text-black/75' : 'text-zinc-400'}`}>{counts[f]}</span>
               </button>
             ))}
           </div>
+          <p role="status" aria-live="polite" className="sr-only">
+            {dict.showing_count.replace('{count}', String(visible.length))}
+          </p>
         </div>
 
         <div className="mt-16 grid gap-x-8 gap-y-20 lg:grid-cols-2">
           {visible.map((project, i) => (
             <ProjectCard
-              key={`${filter}-${project.slug}`}
+              key={project.slug}
               project={project}
               lang={lang}
               dict={dict}
@@ -79,10 +88,21 @@ function ProjectCard({
   index: number;
 }) {
   const content = project.content[lang];
-  const scrollable = Boolean(project.images.long);
+  const hasLong = Boolean(project.images.long);
+  const [loadLong, setLoadLong] = useState(false);
+
+  // Only load the tall full-page screenshot when a pointer-hover device interacts with the card.
+  const enableLongPreview = () => {
+    if (!hasLong || loadLong) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
+      setLoadLong(true);
+    }
+  };
 
   return (
     <article
+      onPointerEnter={enableLongPreview}
+      onFocusCapture={enableLongPreview}
       className={`group animate-fade-up ${featured ? 'lg:col-span-2 lg:grid lg:grid-cols-12 lg:items-center lg:gap-14' : ''}`}
       style={{ animationDelay: `${Math.min(index, 4) * 90}ms` }}
     >
@@ -94,7 +114,7 @@ function ProjectCard({
           rel="noopener noreferrer"
           tabIndex={-1}
           aria-hidden="true"
-          className="block overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl shadow-black/60 transition-all duration-500 group-hover:-translate-y-1 group-hover:border-white/25 group-hover:shadow-[0_30px_80px_-20px_rgba(245,158,11,0.25)]"
+          className="block overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl shadow-black/60 transition-[transform,border-color,box-shadow] duration-500 group-hover:-translate-y-1 group-hover:border-white/25 group-hover:shadow-[0_30px_80px_-20px_rgba(245,158,11,0.25)]"
         >
           <div dir="ltr" className="flex items-center gap-3 border-b border-white/10 bg-zinc-900 px-4 py-2.5">
             <div className="flex gap-1.5">
@@ -106,16 +126,16 @@ function ProjectCard({
               <Lock className="h-3 w-3 shrink-0" />
               <span className="truncate">{project.displayUrl}</span>
             </div>
-            <ArrowUpRight className="h-4 w-4 text-zinc-500 transition-colors group-hover:text-white" />
+            <ArrowUpRight className="h-4 w-4 text-zinc-400 transition-colors group-hover:text-white" />
           </div>
           <div className="relative aspect-[16/10] overflow-hidden bg-zinc-950">
             <Image
-              src={project.images.long ?? project.images.cover}
+              src={loadLong && project.images.long ? project.images.long : project.images.cover}
               alt=""
               fill
               sizes={featured ? '(min-width: 1024px) 760px, 100vw' : '(min-width: 1024px) 600px, 100vw'}
               className={`object-cover object-top ${
-                scrollable
+                loadLong && hasLong
                   ? 'transition-[object-position] duration-[1200ms] ease-out group-focus-within:object-bottom group-focus-within:duration-[7000ms] group-hover:object-bottom group-hover:duration-[7000ms] group-hover:ease-in-out'
                   : 'transition-transform duration-700 group-hover:scale-[1.03]'
               }`}
@@ -143,7 +163,7 @@ function ProjectCard({
             </span>
           )}
           <span>{content.industry}</span>
-          <span className="h-1 w-1 rounded-full bg-zinc-600" />
+          <span className="h-1 w-1 rounded-full bg-zinc-500" />
           <span>{dict.markets[project.market]}</span>
         </div>
         <h3 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">{project.name}</h3>
@@ -156,9 +176,9 @@ function ProjectCard({
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-zinc-400">
             {dict.built_with}:{' '}
-            <span dir="ltr" className="font-mono text-zinc-300">
+            <span dir="ltr" className="font-mono text-zinc-200">
               {project.stack.join(' · ')}
             </span>
           </p>
@@ -166,7 +186,7 @@ function ProjectCard({
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-brand-accent"
+            className="inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-white transition-colors hover:text-brand-accent"
           >
             {dict.visit}
             <span className="sr-only">: {project.name}</span>
@@ -180,11 +200,11 @@ function ProjectCard({
 
 function NextProjectCard({ dict }: { dict: Dictionary['work'] }) {
   return (
-    <div className="group relative flex min-h-[340px] flex-col items-start justify-end overflow-hidden rounded-2xl border border-dashed border-white/15 p-8 transition-colors duration-500 hover:border-brand-accent/50 sm:p-10">
+    <div className="group relative flex min-h-[340px] flex-col items-start justify-end overflow-hidden rounded-2xl border border-dashed border-white/20 p-8 transition-colors duration-500 hover:border-brand-accent/50 sm:p-10">
       <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,#000,transparent)]" />
       <span
         aria-hidden="true"
-        className="absolute end-8 top-8 grid h-14 w-14 place-items-center rounded-full border border-white/15 text-zinc-400 transition-all duration-500 group-hover:rotate-90 group-hover:border-brand-accent group-hover:text-brand-accent"
+        className="absolute end-8 top-8 grid h-14 w-14 place-items-center rounded-full border border-white/15 text-zinc-400 transition-[transform,border-color,color] duration-500 group-hover:rotate-90 group-hover:border-brand-accent group-hover:text-brand-accent"
       >
         <Plus className="h-6 w-6" />
       </span>

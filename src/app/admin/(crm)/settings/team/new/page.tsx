@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { MemberFields } from '@/components/admin/settings/MemberFields';
 import { PasswordForm } from '@/components/admin/settings/PasswordForm';
 import { PageHeader } from '@/components/admin/ui';
+import { hasPermission } from '@/lib/crm/permissions';
 import { MIN_PASSWORD_LENGTH } from '@/server/auth/password';
 import { requirePermission } from '@/server/auth/session';
 import { db } from '@/server/db';
@@ -16,7 +17,7 @@ export default async function NewMemberPage({
   searchParams: Promise<{ employee?: string | string[] }>;
 }) {
   const actor = await requirePermission('settings');
-  const empId = parseId((await searchParams).employee);
+  const empId = hasPermission(actor, 'hr') ? parseId((await searchParams).employee) : null;
   const employee = empId
     ? await db.row<{ id: number; name: string; email: string | null; user_id: number | null }>(
         'SELECT id, name, email, user_id FROM employees WHERE id = ?',

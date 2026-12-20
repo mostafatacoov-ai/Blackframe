@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/components/admin/Link';
 import { notFound } from 'next/navigation';
+import { mailtoUrl } from '@/components/admin/clients/ContactActions';
 import { Badge, Details, EmptyState, PageHeader, Panel, StatusBadge, TableScroll } from '@/components/admin/ui';
 import {
   ATTENDANCE_STATUSES,
@@ -15,6 +16,7 @@ import {
 } from '@/lib/crm/constants';
 import { formatDate } from '@/lib/crm/dates';
 import { formatMoney, toCents } from '@/lib/crm/money';
+import { telUrl } from '@/lib/crm/phone';
 import { enabledPermissions, hasPermission } from '@/lib/crm/permissions';
 import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
@@ -68,8 +70,8 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                 ['Job title', employee.job_title],
                 ['Department', labelOf(DEPARTMENTS, employee.department)],
                 ['Type', labelOf(EMPLOYMENT_TYPES, employee.employment_type)],
-                ['Email', employee.email && <a href={`mailto:${employee.email}`} dir="ltr" className="crm-link">{employee.email}</a>],
-                ['Phone', employee.phone && <a href={`tel:${employee.phone}`} dir="ltr" className="crm-link">{employee.phone}</a>],
+                ['Email', employee.email && <a href={mailtoUrl(employee.email)} dir="ltr" className="crm-link break-all">{employee.email}</a>],
+                ['Phone', employee.phone && <a href={telUrl(employee.phone)} dir="ltr" className="crm-link tabular-nums">{employee.phone}</a>],
                 ['Hire date', employee.hire_date && formatDate(employee.hire_date)],
                 ['End date', employee.end_date && formatDate(employee.end_date)],
                 ['Salary', employee.salary && formatMoney(toCents(employee.salary), employee.currency)],

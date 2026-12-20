@@ -27,7 +27,11 @@
     "lang_name": "العربية",
     "whatsapp": "Chat on WhatsApp",
     "whatsapp_message": "Hi Black Frame, I'd like to discuss a project.",
-    "home": "Home"
+    "home": "Home",
+    "nav_main": "Main navigation",
+    "nav_mobile": "Mobile navigation",
+    "pause": "Pause animation",
+    "play": "Play animation"
   },
   "navbar": {
     "services": "Services",
@@ -160,12 +164,15 @@
         "points": ["Fine detail & thin walls", "Prototypes, models & parts", "Printability check before the quote"]
       }
     ],
-    "print3d_link": "See how it works"
+    "print3d_link": "See how it works",
+    "inquire_link": "Start this project"
   },
   "work": {
     "eyebrow": "Selected work",
     "title": "Live projects we've designed and built",
-    "subtitle": "Websites, online stores and platforms running today for clients in Saudi Arabia and Egypt. Hover a project to scroll through it.",
+    "subtitle": "Websites, online stores and platforms running today for clients in Saudi Arabia and Egypt.",
+    "hover_hint": "Hover a project to scroll through it.",
+    "showing_count": "Showing {count} projects",
     "filters": {
       "all": "All",
       "corporate": "Corporate websites",
@@ -325,6 +332,10 @@
     "promise_title": "Our commitment",
     "promise_text": "Every brief is treated confidentially (NDA on request) and receives initial feedback within 24 hours.",
     "form_title": "Tell us about your project",
+    "required_note": "Fields marked with * are required.",
+    "copy_email": "Copy email address",
+    "copy_phone": "Copy phone number",
+    "copied": "Copied",
     "name_label": "Full name",
     "name_placeholder": "Your name",
     "email_field_label": "Email",

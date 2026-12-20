@@ -1,4 +1,6 @@
 import 'server-only';
+import { lookup } from 'node:dns/promises';
+import { BlockList, isIP } from 'node:net';
 import { createTransport } from 'nodemailer';
 import { siteConfig } from '@/config/site';
 import { senderAddress, type EmailSettings } from '../settings';
@@ -6,6 +8,47 @@ import type { SendResult } from '../whatsapp/providers';
 import type { AlertEmail } from './message';
 
 const TIMEOUT_MS = 15_000;
+const ALLOWED_SMTP_PORTS = new Set([465, 587, 2525]);
+
+const PRIVATE_NETWORKS = new BlockList();
+PRIVATE_NETWORKS.addSubnet('0.0.0.0', 8, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('10.0.0.0', 8, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('100.64.0.0', 10, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('127.0.0.0', 8, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('169.254.0.0', 16, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('172.16.0.0', 12, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('192.168.0.0', 16, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('224.0.0.0', 4, 'ipv4');
+PRIVATE_NETWORKS.addSubnet('240.0.0.0', 4, 'ipv4');
+PRIVATE_NETWORKS.addAddress('::', 'ipv6');
+PRIVATE_NETWORKS.addAddress('::1', 'ipv6');
+PRIVATE_NETWORKS.addSubnet('fc00::', 7, 'ipv6');
+PRIVATE_NETWORKS.addSubnet('fe80::', 10, 'ipv6');
+PRIVATE_NETWORKS.addSubnet('ff00::', 8, 'ipv6');
+PRIVATE_NETWORKS.addSubnet('::ffff:0:0', 96, 'ipv6');
+
+async function resolvePublicSmtpHost(host: string): Promise<{ ok: true; address: string } | { ok: false; error: string }> {
+  if (!host || isIP(host)) {
+    return { ok: false, error: 'Use a public mail server domain name, not an IP address.' };
+  }
+  let addresses: { address: string; family: number }[];
+  try {
+    addresses = await lookup(host, { all: true, verbatim: false });
+  } catch {
+    return { ok: false, error: `There is no mail server called ${host}. Check the spelling.` };
+  }
+  if (!addresses.length) {
+    return { ok: false, error: `There is no mail server called ${host}. Check the spelling.` };
+  }
+  for (const { address, family } of addresses) {
+    const type = family === 6 ? 'ipv6' : 'ipv4';
+    if (PRIVATE_NETWORKS.check(address, type)) {
+      return { ok: false, error: `The mail server ${host} resolves to a private network address and cannot be contacted.` };
+    }
+  }
+  const preferred = addresses.find((a) => a.family === 4) ?? addresses[0];
+  return { ok: true, address: preferred.address };
+}
 
 interface MailError {
   code?: string;
@@ -55,8 +98,14 @@ export function describeMailError(error: unknown, settings: Pick<EmailSettings, 
 }
 
 export async function sendEmail(settings: EmailSettings, email: AlertEmail): Promise<SendResult> {
+  if (!ALLOWED_SMTP_PORTS.has(settings.port)) {
+    return { ok: false, error: 'SMTP port must be 465, 587, or 2525.' };
+  }
+  const resolved = await resolvePublicSmtpHost(settings.host);
+  if (!resolved.ok) return resolved;
+
   const transport = createTransport({
-    host: settings.host,
+    host: resolved.address,
     port: settings.port,
     secure: settings.security === 'ssl',
     requireTLS: settings.security === 'starttls',
@@ -66,7 +115,7 @@ export async function sendEmail(settings: EmailSettings, email: AlertEmail): Pro
     connectionTimeout: TIMEOUT_MS,
     greetingTimeout: TIMEOUT_MS,
     socketTimeout: TIMEOUT_MS * 2,
-    tls: { minVersion: 'TLSv1.2' },
+    tls: { minVersion: 'TLSv1.2', servername: settings.host },
   });
   try {
     const info = await transport.sendMail({

@@ -95,16 +95,20 @@ function readAnswers(f: Form, formData: FormData, stored: string | null): string
 
 /* ---------------------------------------------------------------- Add, edit, delete */
 
+const DENIED = "You don't have permission for this section.";
+
 /** For requests that came in by phone, WhatsApp and so on. Nobody is alerted: the person adding it already knows. */
 export async function createRequest(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser();
     const f = readForm(formData);
     const values = readDetails(f, sourcesFor());
+    if (!hasPermission(user, areaOf(values.type))) return failure(DENIED);
     const extra = readAnswers(f, formData, null);
     const followUp = f.dateTime('followUp', 'Follow-up');
     const assignedTo = f.id('assignedTo', 'Team member');
     const clientId = f.id('clientId', 'Client');
+    if (clientId && !hasPermission(user, 'clients')) return failure(DENIED);
     if (assignedTo && !(await activeUser(assignedTo))) f.fail('assignedTo', 'Choose an active team member.');
     if (clientId && !(await clientName(clientId))) f.fail('clientId', 'This client no longer exists.');
     if (f.invalid) return f.error();
@@ -164,14 +168,17 @@ export async function updateRequest(_: ActionState | null, formData: FormData): 
     const result = await transaction(async (tx): Promise<ActionState | ServiceType> => {
       const current = await lockRequest(tx, id);
       if (!current) return failure(GONE);
+      if (!hasPermission(user, areaOf(current.type))) return failure(DENIED);
 
       const values = readDetails(f, sourcesFor(current.source));
+      if (!hasPermission(user, areaOf(values.type))) return failure(DENIED);
       const extra = readAnswers(f, formData, current.extra);
       // The field is only on the form when the request was already lost as the page was opened.
       const lostReason =
         current.status === 'lost' && formData.has('lostReason') ? f.text('lostReason', 'Reason', { max: 255 }) : current.lost_reason;
       // Once there is a project, the client is the project's client.
       const clientId = current.project_id ? current.client_id : f.id('clientId', 'Client');
+      if (clientId !== current.client_id && !hasPermission(user, 'clients')) return failure(DENIED);
       const client = clientId && clientId !== current.client_id ? await clientName(clientId, tx) : null;
       if (clientId && clientId !== current.client_id && !client) f.fail('clientId', 'This client no longer exists.');
       if (f.invalid) return f.error();
@@ -250,15 +257,19 @@ export async function setRequestStatus(_: ActionState | null, formData: FormData
     const lostReason = f.text('lostReason', 'Reason', { max: 255 });
     if (f.invalid || !id) return f.error('The status could not be changed.');
 
-    const change = await transaction((tx) =>
-      changeRequestStatus(tx, {
+    const change = await transaction(async (tx) => {
+      const current = await lockRequest(tx, id);
+      if (!current) return { outcome: 'missing' as const };
+      if (!hasPermission(user, areaOf(current.type))) return { outcome: 'denied' as const };
+      return changeRequestStatus(tx, {
         id,
         to,
         from: isOneOf(REQUEST_STATUSES, from) ? from : undefined,
         lostReason,
         userId: user.id,
-      })
-    );
+      });
+    });
+    if (change.outcome === 'denied') return failure(DENIED);
     // Also when nothing changed: the page was out of date then.
     refresh();
     if (change.outcome === 'missing') return failure(GONE);
@@ -279,15 +290,17 @@ export async function setFollowUp(_: ActionState | null, formData: FormData): Pr
     if (f.invalid || !id) return f.error('Enter a valid date and time.');
 
     const body = followUp ? `Follow-up set for ${formatDateTime(followUp)}` : 'Follow-up cleared';
-    const found = await transaction(async (tx) => {
+    const outcome = await transaction(async (tx): Promise<'ok' | 'missing' | 'denied'> => {
       const current = await lockRequest(tx, id);
-      if (!current) return false;
-      if (toLocalInput(current.follow_up_at) === toLocalInput(followUp)) return true;
+      if (!current) return 'missing';
+      if (!hasPermission(user, areaOf(current.type))) return 'denied';
+      if (toLocalInput(current.follow_up_at) === toLocalInput(followUp)) return 'ok';
       await tx.run('UPDATE requests SET follow_up_at = ? WHERE id = ?', [followUp, id]);
       await logActivity({ entity: 'request', entityId: id, body, userId: user.id }, tx);
-      return true;
+      return 'ok';
     });
-    if (!found) return failure(GONE);
+    if (outcome === 'denied') return failure(DENIED);
+    if (outcome === 'missing') return failure(GONE);
     refresh();
     return success(`${body}.`);
   });
@@ -304,15 +317,17 @@ export async function setAssignee(_: ActionState | null, formData: FormData): Pr
     if (assignedTo && !assignee) return failure('Choose an active team member.');
 
     const body = assignee ? `Assigned to ${assignee.name}` : 'No longer assigned to anyone';
-    const found = await transaction(async (tx) => {
+    const outcome = await transaction(async (tx): Promise<'ok' | 'missing' | 'denied'> => {
       const current = await lockRequest(tx, id);
-      if (!current) return false;
-      if (current.assigned_to === assignedTo) return true;
+      if (!current) return 'missing';
+      if (!hasPermission(user, areaOf(current.type))) return 'denied';
+      if (current.assigned_to === assignedTo) return 'ok';
       await tx.run('UPDATE requests SET assigned_to = ? WHERE id = ?', [assignedTo, id]);
       await logActivity({ entity: 'request', entityId: id, body, userId: user.id }, tx);
-      return true;
+      return 'ok';
     });
-    if (!found) return failure(GONE);
+    if (outcome === 'denied') return failure(DENIED);
+    if (outcome === 'missing') return failure(GONE);
     refresh();
     return success(`${body}.`);
   });
@@ -327,6 +342,7 @@ async function logLink(tx: Db, requestId: number, clientId: number, name: string
 export async function linkClient(_: ActionState | null, formData: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser();
+    if (!hasPermission(user, 'clients')) return failure(DENIED);
     const f = readForm(formData);
     const id = f.id('id', 'Request', { required: true });
     const clientId = f.id('clientId', 'Client', { required: true });
@@ -335,6 +351,7 @@ export async function linkClient(_: ActionState | null, formData: FormData): Pro
     const result = await transaction(async (tx): Promise<ActionState> => {
       const request = await lockRequest(tx, id);
       if (!request) return failure(GONE);
+      if (!hasPermission(user, areaOf(request.type))) return failure(DENIED);
       const client = await clientName(clientId, tx);
       if (!client) return failure('This client no longer exists.');
       if (request.client_id === clientId) return success(`Linked to ${client.name}.`);
@@ -355,7 +372,9 @@ export async function resendAlert(_: ActionState | null, formData: FormData): Pr
     const id = f.id('id', 'Request', { required: true });
     const channel = f.raw('channel');
     if (!isAlertChannel(channel)) return failure('Choose WhatsApp or email.');
-    if (!id || !(await db.row('SELECT r.id FROM requests r WHERE r.id = ?', [id]))) return failure(GONE);
+    const row = id ? await db.row<{ id: number; type: ServiceType }>('SELECT r.id, r.type FROM requests r WHERE r.id = ?', [id]) : null;
+    if (!row) return failure(GONE);
+    if (!hasPermission(user, areaOf(row.type))) return failure(DENIED);
     const ready = channel === 'whatsapp' ? isWhatsAppReady(await getWhatsAppSettings()) : isEmailReady(await getEmailSettings());
     if (!ready) {
       return failure(
@@ -364,8 +383,8 @@ export async function resendAlert(_: ActionState | null, formData: FormData): Pr
     }
 
     // One that is still waiting for its next try is brought forward, so that two don't go out.
-    const last = await latestAlert(id, channel);
-    const alertId = last?.status === 'pending' ? last.id : (await queueAlert(id, db, [channel]))[0];
+    const last = await latestAlert(row.id, channel);
+    const alertId = last?.status === 'pending' ? last.id : (await queueAlert(row.id, db, [channel]))[0];
     // A second ago, because the column has no milliseconds and MySQL rounds them up: "now" may not be due yet.
     await db.run("UPDATE notifications SET next_attempt_at = ? WHERE id = ? AND status = 'pending'", [
       new Date(Date.now() - 1000),
@@ -385,11 +404,15 @@ export async function convertToProject(_: ActionState | null, formData: FormData
     const f = readForm(formData);
     const requestId = f.id('id', 'Request', { required: true });
     if (!requestId) return failure(GONE);
+    const sourceRow = await db.row<{ type: ServiceType }>('SELECT type FROM requests WHERE id = ?', [requestId]);
+    if (!sourceRow) return failure(GONE);
+    if (!hasPermission(user, areaOf(sourceRow.type))) return failure(DENIED);
 
     let client: Conversion['client'];
     if (f.raw('clientMode') === 'existing') {
       client = { id: f.id('clientId', 'Client', { required: true }) ?? 0 };
     } else {
+      if (!hasPermission(user, 'clients')) return failure(DENIED);
       client = {
         name: f.text('clientName', 'Name', { required: true, max: 160 }),
         company: f.text('clientCompany', 'Company', { max: 160 }),

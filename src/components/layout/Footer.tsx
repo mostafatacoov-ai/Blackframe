@@ -32,7 +32,10 @@ export function Footer({ lang, dict, nav, services }: FooterProps) {
 
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-black">
-      <div aria-hidden="true" className="absolute -top-40 start-1/2 h-80 w-[700px] -translate-x-1/2 rounded-full bg-amber-500/[0.06] blur-[120px] rtl:translate-x-1/2" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-80 bg-[radial-gradient(640px_280px_at_50%_0%,rgba(245,158,11,0.09),transparent_70%)]"
+      />
 
       <div className="container-x relative">
         {/* Big closing call to action */}
@@ -131,10 +134,10 @@ export function Footer({ lang, dict, nav, services }: FooterProps) {
             &copy; {new Date().getFullYear()} {dict.rights}
           </p>
           <div className="flex items-center gap-8">
-            <Link href={pagePath(lang, 'privacy')} className="transition-colors hover:text-white">
+            <Link href={pagePath(lang, 'privacy')} className="py-1.5 transition-colors hover:text-white">
               {dict.privacy}
             </Link>
-            <a href="#top" className="inline-flex items-center gap-2 transition-colors hover:text-white">
+            <a href="#top" className="inline-flex items-center gap-2 py-1.5 transition-colors hover:text-white">
               {dict.back_to_top}
               <ArrowUp className="h-3.5 w-3.5" />
             </a>
@@ -148,7 +151,7 @@ export function Footer({ lang, dict, nav, services }: FooterProps) {
 function FooterColumn({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={className}>
-      <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{title}</h3>
+      <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">{title}</h2>
       <ul className="mt-5 space-y-3 text-sm">{children}</ul>
     </div>
   );

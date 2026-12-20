@@ -5,7 +5,7 @@ import { failure, success, type ActionState } from '@/lib/crm/action-state';
 import { runAction } from '@/server/action';
 import { hashPassword, verifyPassword } from '@/server/auth/password';
 import { clearHits, hit } from '@/server/auth/rate-limit';
-import { destroyUserSessions, requireUser } from '@/server/auth/session';
+import { createSession, destroyUserSessions, requireUser } from '@/server/auth/session';
 import { db, isDuplicateKey } from '@/server/db';
 import { readForm } from '@/server/form';
 import { endDevice, readNewPassword } from '@/server/users';
@@ -58,7 +58,8 @@ export async function changePassword(_: ActionState | null, formData: FormData):
     }
 
     await db.run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(password), user.id]);
-    await destroyUserSessions(user.id, { keepCurrent: true });
+    await destroyUserSessions(user.id);
+    await createSession(user.id);
     await clearHits('password', String(user.id));
     refresh();
     return success('Password changed. Your other devices were signed out.');

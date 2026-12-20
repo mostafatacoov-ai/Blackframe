@@ -439,6 +439,7 @@ export default function PrinterScene({ visible, onFail, ...scene }: PrinterScene
         };
       }}
       style={{ pointerEvents: 'none' }}
+      aria-hidden="true"
     >
       <Printer {...scene} />
     </Canvas>

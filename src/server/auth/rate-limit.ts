@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-import { isIPv6 } from 'node:net';
+import { isIP, isIPv6 } from 'node:net';
 import { headers } from 'next/headers';
 import { db } from '../db';
 
@@ -21,6 +21,10 @@ export async function hit(name: string, key: string, limit: number, windowSecond
     [bucket, resetsAt, now, now, resetsAt]
   );
   const row = await db.row<{ hits: number }>('SELECT hits FROM rate_limits WHERE bucket = ?', [bucket]);
+  // Periodically prune expired rows so the table stays small even without cron.
+  if (Math.random() < 0.01) {
+    purgeRateLimits().catch(() => {});
+  }
   return (row?.hits ?? 0) <= limit;
 }
 
@@ -33,9 +37,12 @@ export const purgeRateLimits = () => db.run('DELETE FROM rate_limits WHERE reset
 
 /**
  * How many of the last entries in X-Forwarded-For were added by the hosting. Anything before
- * them was sent by the visitor and can be made up. /api/cron shows what arrives.
+ * them was sent by the visitor and can be made up. /api/cron?debug=1 shows what arrives.
  */
-const TRUSTED_PROXIES = 1;
+function trustedProxyCount(): number {
+  const raw = Number(process.env.TRUSTED_PROXIES);
+  return Number.isInteger(raw) && raw >= 1 && raw <= 10 ? raw : 1;
+}
 
 /** The visitor's address as the hosting saw it. For limits and for the list of sessions, not proof of identity. */
 export async function clientIp(): Promise<string> {
@@ -43,8 +50,9 @@ export async function clientIp(): Promise<string> {
   const forwarded = (h.get('x-forwarded-for') ?? '')
     .split(',')
     .map((part) => part.trim())
-    .filter(Boolean);
-  return (forwarded.at(-TRUSTED_PROXIES) ?? forwarded[0] ?? h.get('x-real-ip') ?? 'unknown').slice(0, 64);
+    .filter((part) => isIP(part) !== 0);
+  const candidate = forwarded.at(-trustedProxyCount()) ?? forwarded[0];
+  return (candidate ?? 'unknown').slice(0, 64);
 }
 
 /** An IPv6 connection usually has a whole /64 to itself, so for limits that counts as one address. */

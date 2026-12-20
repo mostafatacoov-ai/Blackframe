@@ -55,7 +55,7 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${grotesk.variable} ${arabic.variable}`}
     >
-      <body className="min-h-screen bg-background text-zinc-100 antialiased">
+      <body id="top" className="min-h-screen bg-background text-zinc-100 antialiased">
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>

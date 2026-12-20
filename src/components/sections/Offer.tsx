@@ -21,6 +21,8 @@ interface OfferProps {
 export function Offer({ lang, dict, page, home }: OfferProps) {
   const wa = whatsappLink(dict.whatsapp_message);
   const [Title, Part] = home ? (['h1', 'h2'] as const) : (['h2', 'h3'] as const);
+  // Standalone subpage paints above-the-fold hero immediately for fast LCP.
+  const foldReveal = home ? '' : 'reveal';
 
   return (
     <section id="offer" className={`section isolate overflow-hidden bg-gradient-to-b from-amber-500/[0.06] via-transparent to-transparent ${home ? '!pt-32 lg:!pt-36' : ''}`}>
@@ -28,7 +30,7 @@ export function Offer({ lang, dict, page, home }: OfferProps) {
         {home && <Breadcrumb lang={lang} home={home} here={page.crumb} />}
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
-            <div className="reveal">
+            <div className={foldReveal}>
               <p className="eyebrow">{dict.eyebrow}</p>
               <Title className="heading-lg mt-5 text-balance xl:text-[3.4rem]">
                 {dict.title_ask} <span className="text-brand-accent">{dict.title_receive}</span>
@@ -36,7 +38,7 @@ export function Offer({ lang, dict, page, home }: OfferProps) {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">{dict.subtitle}</p>
             </div>
 
-            <div className="reveal mt-9 border-s-2 border-brand-accent ps-5">
+            <div className={`${foldReveal} mt-9 border-s-2 border-brand-accent ps-5`}>
               <p className="text-zinc-300">{dict.live_before}</p>
               <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-white sm:text-4xl">
                 <LiveBy lang={lang} format={dict.live_format} fallback={dict.live_fallback} />
@@ -44,7 +46,7 @@ export function Offer({ lang, dict, page, home }: OfferProps) {
               <p className="mt-2 text-sm text-zinc-400">{dict.live_note}</p>
             </div>
 
-            <div className="reveal mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className={`${foldReveal} mt-9 flex flex-col gap-3 sm:flex-row`}>
               <ContactLink preset="offer24" className="btn-primary group bg-brand-accent hover:bg-brand-accentHover">
                 {dict.btn_form}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
@@ -58,7 +60,7 @@ export function Offer({ lang, dict, page, home }: OfferProps) {
             </div>
           </div>
 
-          <div className="reveal lg:order-first lg:col-span-6">
+          <div className={`${foldReveal} lg:order-first lg:col-span-6`}>
             <DayRing label={dict.plan_label} phases={dict.phases} rtl={lang === 'ar'} />
           </div>
         </div>

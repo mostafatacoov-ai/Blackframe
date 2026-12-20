@@ -104,7 +104,7 @@ export async function saveWhatsApp(_: ActionState | null, formData: FormData): P
       const rawUrl = (f.raw('greenApiUrl') || 'https://api.green-api.com').replace(/\/+$/, '');
       try {
         const parsed = new URL(rawUrl);
-        if (parsed.protocol !== 'https:' || !/(^|\.)(green-api|greenapi)\.com$/i.test(parsed.hostname)) {
+        if (parsed.protocol !== 'https:' || parsed.port !== '' || !/(^|\.)(green-api|greenapi)\.com$/i.test(parsed.hostname)) {
           f.fail('greenApiUrl', 'Use the HTTPS API URL from console.green-api.com (for example https://7103.api.greenapi.com).');
         } else {
           next.greenApiUrl = parsed.origin;
@@ -194,6 +194,7 @@ export async function detectTelegramChat(_state: ActionState | null, _form: Form
     if (settings.provider !== 'telegram' || !settings.telegramBotToken) {
       return failure('Save your Telegram bot token first.');
     }
+    if (!(await hit('telegram-detect', '', 12, 15 * 60))) return failure(TOO_MANY);
     const found = await detectTelegramChatId(settings.telegramBotToken);
     if (!found.ok) return failure(found.error);
     await saveWhatsAppSettings({ ...settings, telegramChatId: found.chatId });

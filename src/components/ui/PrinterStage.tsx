@@ -130,7 +130,8 @@ export function PrinterStage({
           type="button"
           onClick={() => setPaused((v) => !v)}
           aria-label={paused ? playLabel : pauseLabel}
-          className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-background/60 text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+          aria-pressed={paused}
+          className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-background/85 text-zinc-100 transition-colors hover:border-white/50 hover:text-white"
         >
           {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
         </button>

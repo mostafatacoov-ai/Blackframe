@@ -17,7 +17,8 @@ import { getEmailSettings, isEmailReady, saveEmailSettings, senderAddress, type 
 // Nothing here may put the password into a message, a log line or the page.
 
 const MAX_RECIPIENTS = 5;
-const HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$|^(?:\d{1,3}\.){3}\d{1,3}$/;
+const HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+const ALLOWED_SMTP_PORTS = new Set([465, 587, 2525]);
 /** One address a mail header can't read as two. */
 const PLAIN_ADDRESS = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+$/;
 const validAddress = (value: string) => isEmail(value) && PLAIN_ADDRESS.test(value);
@@ -54,8 +55,8 @@ export async function saveEmail(_: ActionState | null, formData: FormData): Prom
     if (next.host && !HOST.test(next.host)) f.fail('host', 'Enter a server name such as smtppro.zoho.com, without https://.');
 
     const port = Number(f.raw('port'));
-    if (Number.isInteger(port) && port >= 1 && port <= 65535) next.port = port;
-    else f.fail('port', 'Enter a port number, usually 465 or 587.');
+    if (Number.isInteger(port) && ALLOWED_SMTP_PORTS.has(port)) next.port = port;
+    else f.fail('port', 'Use port 465 (SSL), 587 (STARTTLS), or 2525.');
 
     const security = f.raw('security');
     if (security === 'ssl' || security === 'starttls') next.security = security;

@@ -1,5 +1,5 @@
 import 'server-only';
-import { AREAS, areaOf } from '@/lib/crm/areas';
+import { AREAS, areaOf, type Area } from '@/lib/crm/areas';
 import type { ServiceType } from '@/lib/crm/constants';
 import { db, type Db } from './db';
 
@@ -32,13 +32,15 @@ export async function clientChoices(): Promise<ClientChoice[]> {
   }));
 }
 
-export async function projectChoices(): Promise<ProjectChoice[]> {
+export async function projectChoices(areas?: Area[]): Promise<ProjectChoice[]> {
+  if (areas && areas.length === 0) return [];
   const rows = await db.rows<{ id: number; name: string; type: ServiceType; client_id: number; client_name: string; currency: string }>(
     `SELECT p.id, p.name, p.type, p.client_id, p.currency, c.name AS client_name
      FROM projects p JOIN clients c ON c.id = p.client_id
      ORDER BY p.id DESC LIMIT 2000`
   );
-  return rows.map((r) => ({
+  const filtered = areas ? rows.filter((r) => areas.includes(areaOf(r.type))) : rows;
+  return filtered.map((r) => ({
     value: String(r.id),
     label: r.name,
     hint: areaOf(r.type) === 'printing' ? `${r.client_name}, ${AREAS.printing.label}` : r.client_name,

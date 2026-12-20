@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CircleCheck, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, CircleCheck, Copy, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { projectTypes, type ApiResponse, type ContactErrorCode, type ContactFormData, type ProjectType } from '@/types';
 import { pagePath } from '@/config/pages';
@@ -110,8 +110,28 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
   const [failure, setFailure] = useState<Failure | null>(null);
   /** The request that went through. While it is set, the thank-you message replaces the form. */
   const [sent, setSent] = useState<ContactFormData | null>(null);
+  const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const copyTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    },
+    []
+  );
+
+  const copyText = async (which: 'email' | 'phone', value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(which);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(null), 2000);
+    } catch {
+      // Clipboard unavailable (e.g., restricted browser context); direct mailto/tel link still works.
+    }
+  };
 
   // "Ask for my website" and "Request a 3D print" further up the page, or a link that carries the choice.
   useEffect(() => {
@@ -206,20 +226,25 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
   });
 
   const inputClass = (field?: Field) =>
-    `w-full rounded-xl border bg-white/[0.03] px-4 py-3.5 text-[15px] text-white placeholder-zinc-600 outline-none transition-all duration-200 focus:bg-white/[0.05] focus:ring-4 ${
+    `w-full rounded-xl border bg-white/[0.03] px-4 py-3.5 text-[15px] text-white placeholder-zinc-400/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-transparent transition-[border-color,background-color,box-shadow] duration-200 focus:bg-white/[0.05] focus:ring-4 ${
       field && shown(field)
-        ? 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/10'
-        : 'border-white/10 hover:border-white/20 focus:border-brand-accent focus:ring-brand-accent/10'
+        ? 'border-rose-500/70 focus:border-rose-500 focus:ring-rose-500/15'
+        : 'border-white/25 hover:border-white/40 focus:border-brand-accent focus:ring-brand-accent/15'
     }`;
 
   const fieldError = (field: Field) =>
     shown(field) ? (
-      <p id={`${field}-error`} className="mt-2 text-xs text-rose-400">
-        {shown(field)}
+      <p id={`${field}-error`} className="mt-2 flex items-center gap-1.5 text-xs text-rose-400">
+        <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+        <span>{shown(field)}</span>
       </p>
     ) : null;
 
-  const required = <span className="text-brand-accent">*</span>;
+  const required = (
+    <span aria-hidden="true" className="text-brand-accent">
+      *
+    </span>
+  );
   const optional = <span className="text-xs text-zinc-400">({dict.optional})</span>;
   const labelClass = 'mb-2 block text-sm font-medium text-zinc-300';
 
@@ -240,32 +265,43 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
           <p className="mt-5 text-lg leading-relaxed text-zinc-400">{dict.subtitle}</p>
 
           <ul className="mt-10 space-y-3">
-            <li>
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-colors hover:border-white/25"
+            <li className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.02] p-4 transition-colors hover:border-white/30">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-accent/10 text-brand-accent">
+                <Mail className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs text-zinc-400">{dict.email_label}</span>
+                <a href={`mailto:${siteConfig.email}`} dir="ltr" className="block truncate font-medium text-white transition-colors hover:text-brand-accent">
+                  {siteConfig.email}
+                </a>
+              </span>
+              <button
+                type="button"
+                onClick={() => copyText('email', siteConfig.email)}
+                aria-label={copied === 'email' ? dict.copied : dict.copy_email}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-accent/10 text-brand-accent">
-                  <Mail className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs text-zinc-500">{dict.email_label}</span>
-                  <span dir="ltr" className="block truncate font-medium text-white group-hover:text-brand-accent">
-                    {siteConfig.email}
-                  </span>
-                </span>
-              </a>
+                {copied === 'email' ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+              </button>
             </li>
-            <li className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <li className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.02] p-4 transition-colors hover:border-white/30">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-400/10 text-sky-400">
                 <Phone className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-xs text-zinc-500">{dict.phone_label}</span>
-                <a href={siteConfig.phoneHref} dir="ltr" className="font-medium text-white hover:text-brand-accent">
+                <span className="block text-xs text-zinc-400">{dict.phone_label}</span>
+                <a href={siteConfig.phoneHref} dir="ltr" className="font-medium text-white transition-colors hover:text-brand-accent">
                   {siteConfig.phoneDisplay}
                 </a>
               </span>
+              <button
+                type="button"
+                onClick={() => copyText('phone', siteConfig.phoneDisplay)}
+                aria-label={copied === 'phone' ? dict.copied : dict.copy_phone}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
+              >
+                {copied === 'phone' ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+              </button>
               {wa && (
                 <a
                   href={wa}
@@ -278,17 +314,20 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
                 </a>
               )}
             </li>
-            <li className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <li className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.02] p-4">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-zinc-300">
                 <MapPin className="h-5 w-5" />
               </span>
               <span>
-                <span className="block text-xs text-zinc-500">{dict.location_label}</span>
+                <span className="block text-xs text-zinc-400">{dict.location_label}</span>
                 <span className="block font-medium text-white">{dict.location}</span>
-                <span className="block text-xs text-zinc-500">{dict.location_note}</span>
+                <span className="block text-xs text-zinc-400">{dict.location_note}</span>
               </span>
             </li>
           </ul>
+          <p role="status" aria-live="polite" className="sr-only">
+            {copied ? dict.copied : ''}
+          </p>
 
           <div className="mt-6 flex gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5">
             <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
@@ -324,8 +363,11 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
                 </div>
               </div>
             ) : (
-              <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6">
-                <h3 className="font-display text-xl font-semibold text-white">{dict.form_title}</h3>
+              <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={submitting} className="space-y-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-xl font-semibold text-white">{dict.form_title}</h3>
+                  <p className="text-xs text-zinc-400">{dict.required_note}</p>
+                </div>
 
                 {/* Honeypot: hidden from people, tempting for bots. */}
                 <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -356,7 +398,7 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
                             onChange={() => chooseType(type)}
                             className="peer sr-only"
                           />
-                          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-zinc-300 transition-all hover:border-white/25 peer-checked:border-brand-accent peer-checked:bg-brand-accent peer-checked:font-semibold peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
+                          <span className="inline-flex items-center rounded-full border border-white/20 bg-white/[0.03] px-4 py-2 text-sm text-zinc-200 transition-colors hover:border-white/35 peer-checked:border-brand-accent peer-checked:bg-brand-accent peer-checked:font-semibold peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background">
                             {dict.types[type]}
                           </span>
                         </label>
@@ -523,7 +565,7 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
                           ? dict.details_placeholder_print
                           : dict.details_placeholder
                     }
-                    className={`${inputClass('projectOverview')} resize-none`}
+                    className={`${inputClass('projectOverview')} resize-y`}
                   />
                   {fieldError('projectOverview')}
                 </div>
@@ -567,7 +609,12 @@ export function Contact({ lang, dict, preset: pagePreset, printMessage }: Contac
                 </button>
                 <p className="!mt-4 text-center text-sm text-zinc-400">
                   {dict.privacy_note}{' '}
-                  <a href={pagePath(lang, 'privacy')} target="_blank" className="underline underline-offset-4 transition-colors hover:text-white">
+                  <a
+                    href={pagePath(lang, 'privacy')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 transition-colors hover:text-white"
+                  >
                     {dict.privacy_link}
                   </a>
                 </p>

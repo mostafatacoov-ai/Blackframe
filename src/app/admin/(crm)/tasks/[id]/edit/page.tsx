@@ -5,6 +5,8 @@ import { dueInputs } from '@/components/admin/tasks/due';
 import { TaskForm } from '@/components/admin/tasks/TaskForm';
 import { taskHome } from '@/components/admin/tasks/task-links';
 import { PageHeader } from '@/components/admin/ui';
+import type { Area } from '@/lib/crm/areas';
+import { hasPermission } from '@/lib/crm/permissions';
 import { requirePermission } from '@/server/auth/session';
 import { parseId } from '@/server/form';
 import { clientChoices, projectChoices } from '@/server/lookups';
@@ -14,16 +16,22 @@ import { deleteTask } from '../../actions';
 export const metadata: Metadata = { title: 'Edit task' };
 
 export default async function EditTaskPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePermission('tasks');
+  const user = await requirePermission('tasks');
   const id = parseId((await params).id);
   const task = id ? await getTask(id) : null;
   if (!task) notFound();
 
+  const allowedAreas: Area[] = [
+    ...(hasPermission(user, 'web') ? (['web'] as const) : []),
+    ...(hasPermission(user, 'printing') ? (['printing'] as const) : []),
+  ];
+  const canClients = hasPermission(user, 'clients');
+
   const [people, project, client, request] = await Promise.all([
     assigneeChoices(task.assigned_to, task.assignee_name),
-    projectChoices(),
-    clientChoices(),
-    requestChoices(),
+    projectChoices(allowedAreas),
+    canClients ? clientChoices() : Promise.resolve([]),
+    requestChoices(allowedAreas),
   ]);
   const link = taskLink(task);
   const due = dueInputs(task.due_at);

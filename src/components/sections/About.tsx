@@ -60,7 +60,7 @@ export function About({ dict }: { dict: Dictionary['about'] }) {
           <dl className="reveal mt-10 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.02] rtl:divide-x-reverse">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col px-4 py-5 text-center sm:px-6">
-                <dt className="order-2 mt-1 text-[11px] leading-snug text-zinc-500 sm:text-xs">{stat.label}</dt>
+                <dt className="order-2 mt-1 text-[11px] leading-snug text-zinc-400 sm:text-xs">{stat.label}</dt>
                 <dd className="font-display text-xl font-bold text-white sm:text-2xl">{stat.value}</dd>
               </div>
             ))}

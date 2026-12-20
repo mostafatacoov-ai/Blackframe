@@ -111,6 +111,26 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
+/** Validates a forwarded CRM return path so spoofed headers can never inject parameters or external redirects. */
+function safeReturnPath(raw: string | null): string | null {
+  if (!raw || raw.length > 500) return null;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  if (!decoded.startsWith('/admin') || decoded.startsWith('//') || decoded.includes('\\')) return null;
+  try {
+    const url = new URL(decoded, 'https://crm.invalid');
+    if (url.origin !== 'https://crm.invalid') return null;
+    if (url.pathname !== '/admin' && !url.pathname.startsWith('/admin/')) return null;
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Every CRM page, server action and route handler starts with one of these guards.
  * The proxy's redirect is only a convenience and must not be relied on.
@@ -118,9 +138,8 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
 export async function requireUser(): Promise<SessionUser> {
   const user = await currentUser();
   if (!user) {
-    // Already encoded. The login action only follows it when it stays inside the CRM.
-    const next = (await headers()).get(PATH_HEADER);
-    redirect(next ? `/admin/login?next=${next}` : '/admin/login');
+    const next = safeReturnPath((await headers()).get(PATH_HEADER));
+    redirect(next ? `/admin/login?next=${encodeURIComponent(next)}` : '/admin/login');
   }
   return user;
 }

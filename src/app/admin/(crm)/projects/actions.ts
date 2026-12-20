@@ -183,9 +183,16 @@ export async function changeProjectStatus(_: ActionState | null, formData: FormD
     const status = f.option('status', 'Status', PRINT_STATUSES);
     if (f.invalid || !id) return failure('Choose a status.');
 
-    const type = await transaction((tx) => setProjectStatus(id, status, user.id, tx));
+    const outcome = await transaction(async (tx): Promise<{ kind: 'ok'; type: ProjectValues['type'] } | { kind: 'missing' } | { kind: 'denied' }> => {
+      const before = await lockProject(id, tx);
+      if (!before) return { kind: 'missing' };
+      if (!hasPermission(user, areaOf(before.type))) return { kind: 'denied' };
+      const type = await setProjectStatus(id, status, user.id, tx);
+      return type ? { kind: 'ok', type } : { kind: 'missing' };
+    });
+    if (outcome.kind === 'denied') return failure("You don't have permission for this section.");
     revalidatePath('/admin', 'layout');
-    return type ? success(`Status: ${labelOf(statusesIn(areaOf(type)), status)}.`) : failure(GONE);
+    return outcome.kind === 'ok' ? success(`Status: ${labelOf(statusesIn(areaOf(outcome.type)), status)}.`) : failure(GONE);
   });
 }
 
