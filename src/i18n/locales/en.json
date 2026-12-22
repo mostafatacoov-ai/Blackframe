@@ -632,6 +632,28 @@
       }
     ]
   },
+  "blog": {
+    "eyebrow": "Blog",
+    "title": "Notes on building websites that work",
+    "subtitle": "What we have learned building sites and stores for companies in Egypt and Saudi Arabia: what things cost, which platform to pick, and the details that decide whether a site earns.",
+    "meta": {
+      "title": "Blog: Website Costs, Platforms and Arabic Sites | Black Frame",
+      "description": "Guides on what a website costs in Egypt and Saudi Arabia, contractor and e-commerce sites, and bilingual Arabic and English builds, from a web studio in Cairo."
+    },
+    "crumb": "Blog",
+    "min_read": "{minutes} min read",
+    "read": "Read the article",
+    "faq_title": "Questions from this article",
+    "related": "Read next",
+    "all": "All articles",
+    "cta_eyebrow": "Next step",
+    "categories": {
+      "pricing": "Costs",
+      "web": "Websites",
+      "ecommerce": "E-commerce",
+      "printing": "3D printing"
+    }
+  },
   "footer": {
     "big_cta": "Have a project? Let's talk.",
     "tagline": "Websites, online stores, web platforms and mobile apps, designed and engineered by Black Frame. Resin 3D printing, too.",
@@ -646,6 +668,7 @@
     "services": "Services",
     "contact": "Contact",
     "rights": "Black Frame. All rights reserved.",
+    "blog": "Blog",
     "offer24": "Website in 24 hours",
     "privacy": "Privacy",
     "back_to_top": "Back to top"

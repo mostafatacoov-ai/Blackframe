@@ -73,6 +73,9 @@ const nextConfig = {
       // Every page also exists as Markdown, for AI assistants.
       { source: '/:lang(en|ar).md', destination: '/api/markdown/:lang' },
       { source: '/:lang(en|ar)/:slug.md', destination: '/api/markdown/:lang/:slug' },
+      // The blog, in Markdown too.
+      { source: '/:lang(en|ar)/blog.md', destination: '/api/markdown/:lang/blog' },
+      { source: '/:lang(en|ar)/blog/:slug.md', destination: '/api/markdown/:lang/blog/:slug' },
     ];
   },
   async headers() {

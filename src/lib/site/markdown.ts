@@ -1,6 +1,8 @@
 import type { Dictionary } from '@/i18n/dictionaries';
+import { blogIndexPath, blogIndexMarkdownPath, blogPostMarkdownPath, blogPostPath } from '@/config/blog';
 import { markdownPath, pagePath, sitePage, sitePages, type PageId } from '@/config/pages';
 import { offer24, siteConfig, whatsappLink, type Locale } from '@/config/site';
+import { sortedPosts, type Post } from '@/content/blog/posts';
 import { projects } from '@/data/projects';
 import { homeQuestions, type Question } from './faq';
 import { pageTexts } from './metadata';
@@ -107,6 +109,47 @@ const RENDER: Record<PageId, (lang: Locale, dict: Dictionary) => string> = { hom
 
 export const pageMarkdown = (lang: Locale, dict: Dictionary, id: PageId) => RENDER[id](lang, dict);
 
+/** One article as Markdown, for AI assistants and other programs. */
+export function postMarkdown(lang: Locale, dict: Dictionary, post: Post): string {
+  const copy = post.copy[lang];
+  const body = copy.blocks
+    .map((block) => {
+      if (block.type === 'h2') return `## ${block.text}`;
+      if (block.type === 'h3') return `### ${block.text}`;
+      if (block.type === 'p') return block.text;
+      if (block.type === 'quote') return `> ${block.text}`;
+      if (block.type === 'ul') return list(block.items);
+      return numbered(block.items);
+    })
+    .join('\n\n');
+
+  return join([
+    `# ${copy.title}`,
+    absolute(blogPostPath(lang, post.slug)),
+    `> ${copy.description}`,
+    `${copy.intro}\n\n${body}`,
+    copy.faq.length > 0 && `## ${dict.blog.faq_title}\n\n${questions(copy.faq)}`,
+    `## ${copy.cta.title}\n\n${copy.cta.text} ${link(copy.cta.label, absolute(pagePath(lang, copy.cta.page)))}`,
+    contact(lang, dict),
+  ]);
+}
+
+/** The blog index as Markdown. */
+export function blogIndexMarkdown(lang: Locale, dict: Dictionary): string {
+  return join([
+    `# ${dict.blog.title}`,
+    absolute(blogIndexPath(lang)),
+    `> ${dict.blog.meta.description}`,
+    dict.blog.subtitle,
+    sortedPosts
+      .map(
+        (post) =>
+          `## ${link(post.copy[lang].title, absolute(blogPostMarkdownPath(lang, post.slug)))}\n\n${post.copy[lang].description}`
+      )
+      .join('\n\n'),
+  ]);
+}
+
 /** https://llmstxt.org: a short guide to the site for AI assistants. */
 export function llmsTxt(en: Dictionary, ar: Dictionary): string {
   const entries = (lang: Locale, dict: Dictionary) =>
@@ -128,6 +171,12 @@ export function llmsTxt(en: Dictionary, ar: Dictionary): string {
     `## Pages in Arabic\n\n${entries('ar', ar)}`,
     `## Portfolio\n\n${projects
       .map((p) => `- ${link(p.name, p.url)}: ${p.content.en.summary}`)
+      .join('\n')}`,
+    `## Articles in English\n\n${sortedPosts
+      .map((p) => `- ${link(p.copy.en.title, absolute(blogPostMarkdownPath('en', p.slug)))}: ${p.copy.en.description}`)
+      .join('\n')}`,
+    `## Articles in Arabic\n\n${sortedPosts
+      .map((p) => `- ${link(p.copy.ar.title, absolute(blogPostMarkdownPath('ar', p.slug)))}: ${p.copy.ar.description}`)
       .join('\n')}`,
   ]);
 }

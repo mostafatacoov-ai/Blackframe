@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
+import { blogIndexPath } from '@/config/blog';
 import { pagePath } from '@/config/pages';
 import { offer24, siteConfig, socialLinks, whatsappLink, type Locale } from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
@@ -66,6 +67,11 @@ export function Footer({ lang, dict, nav, services }: FooterProps) {
                 </SectionLink>
               </li>
             ))}
+            <li>
+              <Link href={blogIndexPath(lang)} className={LINK}>
+                {dict.blog}
+              </Link>
+            </li>
           </FooterColumn>
 
           <FooterColumn title={dict.services} className="lg:col-span-3">

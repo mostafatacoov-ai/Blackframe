@@ -1,22 +1,51 @@
+import { blogIndexPath, blogPostPath } from '@/config/blog';
 import { pagePath, sitePages } from '@/config/pages';
 import { isLocale, siteConfig } from '@/config/site';
+import { postBySlug } from '@/content/blog/posts';
 import { getDictionary } from '@/i18n/dictionaries';
-import { pageMarkdown } from '@/lib/site/markdown';
+import { blogIndexMarkdown, pageMarkdown, postMarkdown } from '@/lib/site/markdown';
 
-/** Answers `/en/3d-printing.md` (see next.config.js) and requests that ask for Markdown (see proxy.ts). */
+const headers = (canonical: string, lang: string) => ({
+  'Content-Type': 'text/markdown; charset=utf-8',
+  'Content-Language': lang,
+  'Cache-Control': 'private, no-cache',
+  // Search engines should list the page itself.
+  Link: `<${canonical}>; rel="canonical"`,
+  Vary: 'Accept',
+});
+
+/**
+ * Answers `/en/3d-printing.md`, `/en/blog.md` and `/en/blog/<slug>.md` (see next.config.js)
+ * and requests that ask for Markdown (see proxy.ts).
+ */
 export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
-  const [lang, slug = '', ...rest] = (await params).path;
-  const page = sitePages.find((candidate) => candidate.slug === slug);
-  if (!isLocale(lang) || !page || rest.length > 0) return new Response('Not found\n', { status: 404 });
+  const [lang, first, second, ...rest] = (await params).path;
+  if (!isLocale(lang) || rest.length > 0) return new Response('Not found\n', { status: 404 });
 
-  return new Response(pageMarkdown(lang, await getDictionary(lang), page.id), {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'Content-Language': lang,
-      'Cache-Control': 'private, no-cache',
-      // Search engines should list the page itself.
-      Link: `<${siteConfig.url}${pagePath(lang, page.id)}>; rel="canonical"`,
-      Vary: 'Accept',
-    },
+  const dict = await getDictionary(lang);
+
+  // The blog index.
+  if (first === 'blog' && !second) {
+    return new Response(blogIndexMarkdown(lang, dict), {
+      headers: headers(`${siteConfig.url}${blogIndexPath(lang)}`, lang),
+    });
+  }
+
+  // One article.
+  if (first === 'blog' && second) {
+    const post = postBySlug(second);
+    if (!post) return new Response('Not found\n', { status: 404 });
+    return new Response(postMarkdown(lang, dict, post), {
+      headers: headers(`${siteConfig.url}${blogPostPath(lang, post.slug)}`, lang),
+    });
+  }
+
+  // A page of the site.
+  const slug = first ?? '';
+  const page = sitePages.find((candidate) => candidate.slug === slug);
+  if (!page) return new Response('Not found\n', { status: 404 });
+
+  return new Response(pageMarkdown(lang, dict, page.id), {
+    headers: headers(`${siteConfig.url}${pagePath(lang, page.id)}`, lang),
   });
 }
