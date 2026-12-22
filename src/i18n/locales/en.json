@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Web & App Development, Egypt & Saudi Arabia | Black Frame",
-    "description": "Black Frame designs and builds fast, bilingual websites, online stores, web platforms and mobile apps in Saudi Arabia, Egypt and beyond, plus resin 3D printing.",
+    "title": "Web Design & Development in Egypt & Saudi Arabia | Black Frame",
+    "description": "Web design and development from Cairo: bilingual websites, online stores, web apps and mobile apps for companies in Egypt and Saudi Arabia. Plus resin 3D printing.",
     "keywords": [
       "Black Frame",
       "web development",
@@ -49,7 +49,7 @@
     "rotating": ["websites", "online stores", "web platforms", "mobile apps"],
     "title_after": "that move your business forward.",
     "sr_title": "We build websites, online stores, web platforms and mobile apps that move your business forward.",
-    "description": "Black Frame designs and engineers fast, bilingual digital products, from corporate websites and online stores to custom platforms and mobile apps, for brands across Saudi Arabia, Egypt and beyond.",
+    "description": "Black Frame is a web design and development studio in Cairo. We design and build bilingual websites, online stores, web platforms and mobile apps for companies in Egypt, Saudi Arabia and beyond.",
     "btn_start": "Start your project",
     "btn_work": "See our work",
     "checks": ["Arabic & English", "Mobile-first", "SEO-ready"],
@@ -124,43 +124,43 @@
       {
         "id": "website",
         "title": "Corporate & business websites",
-        "description": "Fast, bilingual websites that present your brand with authority and turn visitors into leads.",
+        "description": "Corporate and business websites in Arabic and English: custom design, fast on phones, and built so search engines can read and rank every page.",
         "points": ["Custom design, no templates", "Arabic & English with full RTL", "SEO-ready & easy to update"]
       },
       {
         "id": "ecommerce",
         "title": "E-commerce stores",
-        "description": "Online stores built to sell, with smooth catalogues, carts, checkout, payments and promotions.",
+        "description": "Online stores built to sell: catalogue, cart, checkout, payment and shipping integrations, promotions and coupons, in Arabic and English.",
         "points": ["Catalogue, cart & checkout", "Payment & shipping integrations", "Offers, coupons & gift cards"]
       },
       {
         "id": "webapp",
         "title": "Web apps & platforms",
-        "description": "Custom portals, dashboards and booking systems that move your operations online.",
+        "description": "Custom web apps and platforms: customer portals, dashboards, booking systems and admin panels that put your operations online.",
         "points": ["Customer & member portals", "Dashboards & admin panels", "Bookings & workflows"]
       },
       {
         "id": "mobile",
         "title": "Mobile applications",
-        "description": "iOS and Android apps with smooth, native-quality experiences, from MVP to store launch.",
+        "description": "iOS and Android apps built with React Native, from the first working version to App Store and Google Play.",
         "points": ["iOS & Android", "Cross-platform development", "App Store & Google Play publishing"]
       },
       {
         "id": "uiux",
         "title": "UI/UX design",
-        "description": "Research-led interfaces and prototypes that make every journey clear and conversion-focused.",
+        "description": "UI/UX design grounded in how your customers actually use the site: user flows, wireframes, prototypes and a design system you can grow with.",
         "points": ["User flows & wireframes", "Interactive prototypes", "Design systems"]
       },
       {
         "id": "support",
         "title": "Hosting, support & growth",
-        "description": "We keep your product fast, secure and improving after launch, with hosting, maintenance and SEO.",
+        "description": "Hosting, maintenance and SEO after launch: monitoring, updates, security, speed and search visibility, so the site keeps earning.",
         "points": ["Hosting & monitoring", "Updates & security", "Speed & SEO optimisation"]
       },
       {
         "id": "print3d",
         "title": "Resin 3D printing",
-        "description": "The workshop side of the studio: detailed and difficult models, printed in resin from your file or from an idea.",
+        "description": "Resin 3D printing in Cairo for detailed models, thin walls and channels inside a part, from your file or from a sketch.",
         "points": ["Fine detail & thin walls", "Prototypes, models & parts", "Printability check before the quote"]
       }
     ],
@@ -432,7 +432,7 @@
       {
         "id": "price",
         "q": "How much does a website or an app cost?",
-        "a": "It depends on the number of pages, the features, the languages and who prepares the content. Tell us what you have in mind and we'll send you a quote for your project."
+        "a": "It depends on the number of pages, the features, the languages and who prepares the content. A focused few-page website fits the 24-hour offer; an online store or a platform is quoted after we agree the scope. Tell us what you need and you get a written quote before any work starts, in Egypt, Saudi Arabia or anywhere else."
       },
       {
         "id": "after",
@@ -450,7 +450,7 @@
     "crumb": "3D printing",
     "more_link": "File tips, quotes and common questions",
     "meta": {
-      "title": "Resin 3D Printing for Difficult Parts | Black Frame, Cairo",
+      "title": "Resin 3D Printing Service in Egypt | Black Frame, Cairo",
       "description": "Resin 3D printing in Egypt for fine detail, thin walls and complex shapes: prototypes, models, miniatures and parts. Send an STL, OBJ, 3MF or STEP file, or a sketch."
     },
     "title": "Resin 3D printing for difficult parts",
@@ -520,8 +520,8 @@
     "crumb": "Website in 24 hours",
     "more_link": "What fits in 24 hours, and common questions",
     "meta": {
-      "title": "Get Your Website Within 24 Hours | Black Frame",
-      "description": "A focused website of a few pages, designed, built and online within 24 hours of a confirmed brief and your content. In Arabic or English, ready for phones."
+      "title": "Website in 24 Hours | Fast Website Design | Black Frame",
+      "description": "A focused website of a few pages, designed, built and online within 24 hours of a confirmed brief and your content. Arabic or English, ready for phones, for businesses in Egypt and Saudi Arabia."
     },
     "fit": {
       "title": "What fits in 24 hours",

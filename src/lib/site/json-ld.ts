@@ -58,6 +58,7 @@ function organization(lang: Locale, dict: Dictionary): Node {
         },
       })),
     },
+    knowsLanguage: ['ar', 'en'],
     ...(profiles.length > 0 && { sameAs: profiles }),
   };
 }
@@ -83,6 +84,7 @@ function webPage(lang: Locale, dict: Dictionary, id: PageId, extra: Node = {}): 
     description,
     inLanguage: lang,
     isPartOf: WEBSITE,
+    datePublished: sitePage(id).updated,
     dateModified: sitePage(id).updated,
     primaryImageOfPage: { '@type': 'ImageObject', url: absolute(shareImage(lang, id)), width: 1200, height: 630 },
     ...extra,
@@ -112,11 +114,33 @@ const breadcrumb = (lang: Locale, dict: Dictionary, id: PageId, name: string): N
 
 const graph = (...nodes: Node[]): Node => ({ '@context': 'https://schema.org', '@graph': nodes });
 
+/**
+ * One Service node per service we offer, so search engines and AI assistants can read the offer
+ * as services rather than as catalogue lines. A service gets a `url` only when it has a page.
+ */
+const serviceNodes = (lang: Locale, dict: Dictionary): Node[] =>
+  dict.services.items.map((item) => ({
+    '@type': 'Service',
+    '@id': `${siteConfig.url}/#service-${item.id}`,
+    name: item.title,
+    description: item.description,
+    serviceType: item.title,
+    provider: ORGANIZATION,
+    areaServed: AREAS,
+    availableChannel: {
+      '@type': 'ServiceChannel',
+      serviceUrl: pageUrl(lang, 'home'),
+      availableLanguage: ['ar', 'en'],
+    },
+    ...(item.id === 'print3d' && { url: pageUrl(lang, 'printing') }),
+  }));
+
 export const homeGraph = (lang: Locale, dict: Dictionary, questions: Question[]): Node =>
   graph(
     organization(lang, dict),
     website(),
     webPage(lang, dict, 'home', { about: ORGANIZATION }),
+    ...serviceNodes(lang, dict),
     {
       '@type': 'ItemList',
       '@id': `${pageUrl(lang, 'home')}#work`,
