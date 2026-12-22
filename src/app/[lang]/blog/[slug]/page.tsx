@@ -115,7 +115,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
           <p className="eyebrow">{blog.cta_eyebrow}</p>
           <h2 className="mt-4 font-display text-2xl font-semibold text-white">{copy.cta.title}</h2>
           <p className="mt-4 leading-relaxed text-zinc-300">{copy.cta.text}</p>
-          <Link href={pagePath(lang, copy.cta.page)} className="btn-primary mt-7">
+          <Link
+            href={`${pagePath(lang, copy.cta.page)}${copy.cta.anchor ? `#${copy.cta.anchor}` : ''}`}
+            className="btn-primary mt-7"
+          >
             {copy.cta.label}
             <ArrowRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
           </Link>
