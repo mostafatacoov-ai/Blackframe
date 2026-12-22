@@ -65,7 +65,7 @@ export default async function RootLayout({
         >
           {dict.common.skip}
         </a>
-        <Navbar lang={lang} nav={dict.navbar} common={dict.common} />
+        <Navbar lang={lang} nav={dict.navbar} common={dict.common} social={dict.footer.social} />
         <main id="main">{children}</main>
         <Footer lang={lang} dict={dict.footer} nav={dict.navbar} services={dict.services.items} />
         <FloatingWhatsApp label={dict.common.whatsapp} message={dict.common.whatsapp_message} />
