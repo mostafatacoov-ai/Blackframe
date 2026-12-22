@@ -799,6 +799,390 @@ export const servicePages: ServicePage[] = [
       },
     },
   },
+  {
+    id: 'uiux',
+    slug: 'ui-ux-design',
+    updated: '2026-12-22',
+    cover: 'home',
+    copy: {
+      en: {
+        crumb: 'UI/UX design',
+        meta: {
+          title: 'UI/UX Design for Websites and Apps | Black Frame, Egypt and Saudi Arabia',
+          description:
+            'Interface and experience design grounded in how people actually use the product: user flows, wireframes, clickable prototypes and a design system that survives the first release.',
+        },
+        eyebrow: 'UI/UX design',
+        title: 'Design that survives contact with real users',
+        intro:
+          'A beautiful screen that nobody can use is a decoration. Design work is the part that decides what a person sees first, what they have to think about, and how many steps stand between them and the thing they came to do.',
+        sections: [
+          {
+            title: 'Start with the journey, not the screen',
+            text: 'Before drawing a screen we write the journey: what the person is trying to do, where they came from, what they already know and where they usually give up. The screens follow from that, not from a mood board.',
+            items: [
+              'The jobs people come to do, in their words.',
+              'The steps, the decisions and the places people abandon.',
+              'The two or three screens that carry most of the value, designed first.',
+            ],
+          },
+          {
+            title: 'Arabic and English in the same design',
+            text: 'A design system for this market has to hold two scripts: Latin and Arabic, left to right and right to left, with different letter shapes, line heights and word lengths. We design both at the same time so neither looks like a translation of the other.',
+            items: [
+              'Two type scales that read at the same weight on the page.',
+              'Components that mirror correctly, including icons with direction.',
+              'Numbers, dates and forms that behave in both languages.',
+            ],
+          },
+          {
+            title: 'Prototypes you can click before anything is built',
+            text: 'A prototype answers questions that a static picture cannot: is this button found, does this form make sense, does the flow end where the person expects. It is cheaper to change a clickable prototype than a built screen.',
+            items: [
+              'The main journeys, clickable, on a phone.',
+              'Tested with a handful of real people, not with the team.',
+              'Decisions written down, so they are not re-argued in development.',
+            ],
+          },
+          {
+            title: 'A design system, not a pile of screens',
+            text: 'Screens multiply. A design system is the set of colours, type, spacing and components the screens are made of, written down so the tenth page looks like it belongs to the first, and so a new page takes hours rather than days.',
+            items: [
+              'Colour, type and spacing defined once and reused.',
+              'Components with their states: empty, loading, error, disabled.',
+              'Documentation a developer can build from without asking.',
+            ],
+          },
+          {
+            title: 'Design that developers can build',
+            text: 'The handover is part of the design work: real measurements, real content, real edge cases. A screen designed with lorem ipsum and three words of Arabic breaks the moment it meets a real product name.',
+            items: [
+              'Real content in the mock-ups, including the longest strings.',
+              'Accessibility checked: contrast, focus states, touch targets.',
+              'A review after the build, because the built page is the design.',
+            ],
+          },
+        ],
+        fit: {
+          title: 'Do you need a design phase?',
+          text: 'If the product already has a design system and the work is a new page, probably not. If the product is new, or people keep failing at the same step, the design phase is the cheapest place to fix it.',
+          yes_title: 'Worth doing when',
+          yes: [
+            'The product is new and the screens do not exist yet.',
+            'People abandon at a specific step and nobody knows why.',
+            'Several teams build from the same design and drift apart.',
+            'The product has to work in Arabic and English from day one.',
+          ],
+          no_title: 'Skip it when',
+          no: [
+            'The design system exists and the new work is one screen inside it.',
+            'You need a focused website this week: the 24-hour offer covers design and build together.',
+            'The problem is content or speed, not the interface.',
+          ],
+          note: 'We will say when the interface is not the problem, because redesigning a page that fails for another reason fixes nothing.',
+        },
+        faq_title: 'Questions about UI/UX design',
+        faq: [
+          {
+            q: 'Do you design in Figma?',
+            a: 'Yes, and the file is handed over in your name at the end, with the components and the states, so another designer or developer can continue from it.',
+          },
+          {
+            q: 'How do you test a design?',
+            a: 'With a clickable prototype and a handful of people who resemble the real users, given tasks rather than opinions. Five people usually expose the same three problems, and that is enough to fix the flow before it is built.',
+          },
+          {
+            q: 'Can you work with our existing design system?',
+            a: 'Yes. We use what exists, extend it where it is missing, and keep the new screens inside its rules, so the product does not end up with two visual languages.',
+          },
+        ],
+      },
+      ar: {
+        crumb: 'تصميم الواجهات وتجربة المستخدم',
+        meta: {
+          title: 'تصميم واجهات وتجربة المستخدم للمواقع والتطبيقات | بلاك فريم',
+          description:
+            'تصميم واجهات وتجربة مستخدم مبني على طريقة استخدام الناس للمنتج فعلًا: رحلات المستخدم والمخططات والنماذج التفاعلية ونظام تصميم يصمد بعد أول إصدار.',
+        },
+        eyebrow: 'تصميم الواجهات وتجربة المستخدم',
+        title: 'تصميم يصمد أمام المستخدمين الحقيقيين',
+        intro:
+          'الشاشة الجميلة التي لا يستطيع أحد استخدامها زينة. وعمل التصميم هو ما يحدد ما يراه الشخص أولًا، وما يجب أن يفكر فيه، وكم خطوة تفصله عن الشيء الذي جاء من أجله.',
+        sections: [
+          {
+            title: 'ابدأ بالرحلة لا بالشاشة',
+            text: 'قبل رسم أي شاشة نكتب الرحلة: ماذا يحاول الشخص أن يفعل، ومن أين جاء، وماذا يعرف مسبقًا، وأين يستسلم عادة. والشاشات تتبع ذلك، لا تتبع لوحة إلهام.',
+            items: [
+              'المهام التي يأتي الناس من أجلها، بكلماتهم.',
+              'الخطوات والقرارات والمواضع التي يتركون فيها العملية.',
+              'الشاشتان أو الثلاث التي تحمل معظم القيمة، تُصمم أولًا.',
+            ],
+          },
+          {
+            title: 'العربية والإنجليزية في التصميم نفسه',
+            text: 'نظام التصميم لهذا السوق يجب أن يحمل خطين: اللاتيني والعربي، من اليسار إلى اليمين ومن اليمين إلى اليسار، بأشكال حروف وارتفاعات أسطر وأطوال كلمات مختلفة. نصمم الاثنين معًا فلا يبدو أحدهما ترجمة للآخر.',
+            items: [
+              'سلمان للخطوط يُقرآن بالثقل نفسه على الصفحة.',
+              'مكونات تنعكس بشكل صحيح، بما فيها الأيقونات ذات الاتجاه.',
+              'أرقام وتواريخ ونماذج تتصرف بشكل صحيح في اللغتين.',
+            ],
+          },
+          {
+            title: 'نماذج تفاعلية تُجرَّب قبل بناء أي شيء',
+            text: 'النموذج التفاعلي يجيب عن أسئلة لا تجيبها الصورة الثابتة: هل يُلاحظ هذا الزر، وهل هذا النموذج مفهوم، وهل تنتهي الرحلة حيث يتوقع الشخص. وتغيير نموذج تفاعلي أرخص من تغيير شاشة مبنية.',
+            items: [
+              'الرحلات الأساسية، قابلة للنقر، على الجوال.',
+              'مجرّبة مع عدد من الناس الحقيقيين لا مع الفريق.',
+              'قرارات مكتوبة، حتى لا يُعاد الجدل فيها أثناء البرمجة.',
+            ],
+          },
+          {
+            title: 'نظام تصميم لا كومة شاشات',
+            text: 'الشاشات تتكاثر. ونظام التصميم هو مجموعة الألوان والخطوط والمسافات والمكونات التي تُبنى منها الشاشات، مكتوبة، لتبدو الصفحة العاشرة كأنها من العائلة نفسها، ولتصبح الصفحة الجديدة ساعات لا أيامًا.',
+            items: [
+              'ألوان وخطوط ومسافات تُعرّف مرة وتُستخدم دائمًا.',
+              'مكونات بحالاتها: فارغ، تحميل، خطأ، معطل.',
+              'توثيق يستطيع مطوّر البناء منه دون سؤال.',
+            ],
+          },
+          {
+            title: 'تصميم يستطيع المطوّر بناءه',
+            text: 'التسليم جزء من عمل التصميم: مقاسات حقيقية ومحتوى حقيقي وحالات حافة حقيقية. الشاشة المصممة بنص مؤقت وثلاث كلمات عربية تنكسر أول ما تلتقي باسم منتج حقيقي.',
+            items: [
+              'محتوى حقيقي في النماذج، بما فيه أطول النصوص.',
+              'إتاحة مفحوصة: التباين وحالات التركيز ومساحات اللمس.',
+              'مراجعة بعد البناء، لأن الصفحة المبنية هي التصميم.',
+            ],
+          },
+        ],
+        fit: {
+          title: 'هل تحتاج مرحلة تصميم؟',
+          text: 'إن كان للمنتج نظام تصميم قائم والعمل صفحة جديدة، فغالبًا لا. وإن كان المنتج جديدًا، أو كان الناس يفشلون عند الخطوة نفسها، فمرحلة التصميم أرخص مكان لإصلاح ذلك.',
+          yes_title: 'تستحق ذلك عندما',
+          yes: [
+            'المنتج جديد والشاشات غير موجودة بعد.',
+            'يتركون العملية عند خطوة محددة ولا أحد يعرف السبب.',
+            'عدة فرق تبني من التصميم نفسه وتتباعد مع الوقت.',
+            'المنتج يجب أن يعمل بالعربية والإنجليزية من اليوم الأول.',
+          ],
+          no_title: 'تجاوزها عندما',
+          no: [
+            'نظام التصميم موجود والعمل الجديد شاشة واحدة داخله.',
+            'تحتاج موقعًا تعريفيًا هذا الأسبوع: عرض الـ24 ساعة يغطي التصميم والبناء معًا.',
+            'المشكلة في المحتوى أو السرعة لا في الواجهة.',
+          ],
+          note: 'سنقولها حين لا تكون الواجهة هي المشكلة، لأن إعادة تصميم صفحة تفشل لسبب آخر لا تصلح شيئًا.',
+        },
+        faq_title: 'أسئلة عن تصميم الواجهات وتجربة المستخدم',
+        faq: [
+          {
+            q: 'هل تصممون على فيجما؟',
+            a: 'نعم، والملف يُسلّم باسمك في النهاية، بالمكونات والحالات، ليستطيع مصمم أو مطوّر آخر المتابعة منه.',
+          },
+          {
+            q: 'كيف تختبرون التصميم؟',
+            a: 'بنموذج تفاعلي وعدد من الأشخاص يشبهون المستخدمين الحقيقيين، يُعطون مهام لا آراء. وخمسة أشخاص يكشفون عادة المشكلات الثلاث نفسها، وهذا يكفي لإصلاح الرحلة قبل بنائها.',
+          },
+          {
+            q: 'هل تعملون مع نظام تصميم قائم لدينا؟',
+            a: 'نعم. نستخدم الموجود، ونوسعه حيث ينقص، ونبقي الشاشات الجديدة داخل قواعده، حتى لا ينتهي المنتج بلغتين بصريتين.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    id: 'support',
+    slug: 'hosting-and-support',
+    updated: '2026-12-22',
+    cover: 'home',
+    copy: {
+      en: {
+        crumb: 'Hosting and support',
+        meta: {
+          title: 'Website Hosting, Maintenance and Support | Black Frame',
+          description:
+            'Hosting, maintenance and support after launch: monitoring, updates, security, backups, speed and search visibility, so the site keeps earning after it goes live.',
+        },
+        eyebrow: 'Hosting, support and growth',
+        title: 'A website is a product, not a delivery',
+        intro:
+          'Launch day is the first day the site has to work, not the last day of the project. What happens after it: the updates, the backup nobody thinks about, the page that gets slow, the phone that rings when something breaks.',
+        sections: [
+          {
+            title: 'What support actually covers',
+            text: 'Support is not only the emergency. It is the routine work that keeps a site healthy: software updates, security patches, backups, monitoring, and small changes that would otherwise wait months.',
+            items: [
+              'Monitoring that tells someone before a visitor notices.',
+              'Updates and security patches applied and tested.',
+              'Backups taken, and a restore tested at least once.',
+            ],
+          },
+          {
+            title: 'Hosting that suits the site',
+            text: 'A brochure site, a store and a platform do not need the same hosting. What they all need is a certificate that renews on its own, a server that does not run out of memory on a busy day, and email that does not end up in spam.',
+            items: [
+              'A plan sized to the traffic you actually have, not the traffic you hope for.',
+              'SSL, renewals and DNS managed so they do not lapse silently.',
+              'A staging copy, so a change is tested before it is live.',
+            ],
+          },
+          {
+            title: 'Speed and search after launch',
+            text: 'A site does not stay fast by itself: images grow, scripts accumulate, and a new section can double the page weight. A quarterly look at speed and at what the site is being found for keeps it earning instead of decaying.',
+            items: [
+              'Images and scripts checked against the page weight budget.',
+              'Titles, descriptions and internal links kept in step with the pages.',
+              'A sitemap and structured data that stay valid as pages come and go.',
+            ],
+          },
+          {
+            title: 'Changes without a rebuild',
+            text: 'Most of what a site needs in its first year is small: a new service, a new team member, a price change, a new language for one page. That work should be hours, and it should not require the person who built the site.',
+            items: [
+              'Small changes priced and scheduled separately from the build.',
+              'Documentation of where everything lives.',
+              'Your accounts, your domain, your code: no lock-in by design.',
+            ],
+          },
+          {
+            title: 'When something goes wrong',
+            text: 'The useful question is not whether a site will ever go down, but what happens on the day it does: who is called, how fast they answer, and whether the last backup is one that can actually be restored.',
+            items: [
+              'A named person to call, and an agreed response time in writing.',
+              'A written record of what happened and what changed.',
+              'A rollback path, so a bad release is undone in minutes.',
+            ],
+          },
+        ],
+        fit: {
+          title: 'Do you need a support plan?',
+          text: 'If nobody on your team can update the software, take a backup or read a server log, you need one. If you have that team, you may only need the hosting.',
+          yes_title: 'Worth having when',
+          yes: [
+            'The site brings in enquiries or orders, so downtime costs money.',
+            'Nobody in the company owns the technical side.',
+            'You are on a platform that needs updates to stay secure.',
+            'You want small changes done without starting a new project.',
+          ],
+          no_title: 'You can skip it when',
+          no: [
+            'You have a technical team that already handles updates and backups.',
+            'The site is a one-page campaign that ends in a few weeks.',
+            'You only need the domain and the hosting, and you will manage the rest.',
+          ],
+          note: 'Either way, the domain, the hosting and the code stay in your name. Support should be a choice you renew, not a hostage situation.',
+        },
+        faq_title: 'Questions about hosting and support',
+        faq: [
+          {
+            q: 'Can you take over a site someone else built?',
+            a: 'Usually yes, after we look at it: what it runs on, whether the code is available, and whether the hosting can support it. Sometimes the honest answer is that a rebuild is cheaper than a takeover, and we say so before quoting.',
+          },
+          {
+            q: 'Where is the site hosted?',
+            a: 'On hosting that suits the build, in an account in your name. You keep the login, the domain and the ability to move, whatever happens to us.',
+          },
+          {
+            q: 'What is not covered by support?',
+            a: 'New features, redesigns and anything caused by a third-party service changing its rules. Those are quoted as work, not hidden inside a monthly plan, so the plan stays honest about what it does.',
+          },
+        ],
+      },
+      ar: {
+        crumb: 'الاستضافة والدعم',
+        meta: {
+          title: 'استضافة المواقع والصيانة والدعم | بلاك فريم',
+          description:
+            'استضافة وصيانة ودعم بعد الإطلاق: مراقبة وتحديثات وحماية ونسخ احتياطي وسرعة وظهور في البحث، ليبقى الموقع يجلب العملاء بعد نشره.',
+        },
+        eyebrow: 'الاستضافة والدعم والنمو',
+        title: 'الموقع منتج لا تسليم',
+        intro:
+          'يوم الإطلاق هو أول يوم يجب أن يعمل فيه الموقع، لا آخر يوم في المشروع. وما يحدث بعده: التحديثات، والنسخة الاحتياطية التي لا يفكر فيها أحد، والصفحة التي تبطؤ، والهاتف الذي يرن حين يتعطل شيء.',
+        sections: [
+          {
+            title: 'ما يغطيه الدعم فعلًا',
+            text: 'الدعم ليس الطوارئ وحدها، بل العمل الروتيني الذي يبقي الموقع سليمًا: تحديثات البرمجيات، وإصلاحات الأمان، والنسخ الاحتياطي، والمراقبة، والتعديلات الصغيرة التي كانت ستنتظر شهورًا.',
+            items: [
+              'مراقبة تُخبر أحدًا قبل أن يلاحظ الزائر.',
+              'تحديثات وإصلاحات أمان تُطبّق وتُختبر.',
+              'نسخ احتياطي تُؤخذ، واسترجاع يُجرَّب مرة على الأقل.',
+            ],
+          },
+          {
+            title: 'استضافة تناسب الموقع',
+            text: 'الموقع التعريفي والمتجر والمنصة لا يحتاجون الاستضافة نفسها. لكنهم جميعًا يحتاجون شهادة تتجدد وحدها، وخادمًا لا تنفد ذاكرته في يوم مزدحم، وبريدًا لا ينتهي في الرسائل غير المرغوبة.',
+            items: [
+              'خطة بحجم الزيارات التي لديك فعلًا، لا التي تأملها.',
+              'شهادة SSL وتجديدات وDNS تُدار فلا تنتهي بصمت.',
+              'نسخة تجريبية، ليُختبر التغيير قبل نشره.',
+            ],
+          },
+          {
+            title: 'السرعة والبحث بعد الإطلاق',
+            text: 'الموقع لا يبقى سريعًا وحده: الصور تكبر، والسكربتات تتراكم، وقسم جديد قد يضاعف وزن الصفحة. ونظرة كل ثلاثة أشهر للسرعة وللما يُوجد الموقع به تُبقيه يجلب العملاء بدل أن يتراجع.',
+            items: [
+              'صور وسكربتات تُراجع مقابل ميزانية وزن الصفحة.',
+              'عناوين وأوصاف وروابط داخلية تواكب الصفحات.',
+              'خريطة موقع وبيانات منظمة تبقى صحيحة مع تغير الصفحات.',
+            ],
+          },
+          {
+            title: 'تغييرات دون إعادة بناء',
+            text: 'معظم ما يحتاجه الموقع في سنته الأولى صغير: خدمة جديدة، أو عضو فريق، أو تغيير سعر، أو لغة لصفحة واحدة. وهذا العمل يجب أن يكون ساعات، وألا يحتاج من بنى الموقع.',
+            items: [
+              'تغييرات صغيرة تُسعّر وتُجدول منفصلة عن البناء.',
+              'توثيق لأين يوجد كل شيء.',
+              'حساباتك ونطاقك وكودك: لا احتكار بالتصميم.',
+            ],
+          },
+          {
+            title: 'حين يتعطل شيء',
+            text: 'السؤال المفيد ليس هل سيتعطل الموقع يومًا، بل ماذا يحدث في اليوم الذي يتعطل فيه: من يُتصل به، وبأي سرعة يجيب، وهل آخر نسخة احتياطية هي نسخة يمكن استرجاعها فعلًا.',
+            items: [
+              'شخص بالاسم يُتصل به، ووقت استجابة متفق عليه كتابة.',
+              'سجل مكتوب بما حدث وما تغير.',
+              'مسار رجوع، لإلغاء إصدار سيئ في دقائق.',
+            ],
+          },
+        ],
+        fit: {
+          title: 'هل تحتاج خطة دعم؟',
+          text: 'إن لم يكن في فريقك من يحدّث البرمجيات أو يأخذ نسخة احتياطية أو يقرأ سجل الخادم، فأنت تحتاجها. وإن كان لديك ذلك الفريق فقد تحتاج الاستضافة وحدها.',
+          yes_title: 'تستحق ذلك عندما',
+          yes: [
+            'الموقع يجلب استفسارات أو طلبات، فالتعطل يكلف مالًا.',
+            'لا أحد في الشركة يملك الجانب التقني.',
+            'أنت على منصة تحتاج تحديثات لتبقى آمنة.',
+            'تريد تغييرات صغيرة تُنفذ دون بدء مشروع جديد.',
+          ],
+          no_title: 'يمكن تجاوزها عندما',
+          no: [
+            'لديك فريق تقني يتولى التحديثات والنسخ الاحتياطي.',
+            'الموقع صفحة حملة واحدة تنتهي بعد أسابيع.',
+            'تحتاج النطاق والاستضافة فقط، وستدير الباقي بنفسك.',
+          ],
+          note: 'في الحالتين يبقى النطاق والاستضافة والكود باسمك. الدعم يجب أن يكون خيارًا تجدده، لا رهينة.',
+        },
+        faq_title: 'أسئلة عن الاستضافة والدعم',
+        faq: [
+          {
+            q: 'هل تتولون موقعًا بناه غيركم؟',
+            a: 'غالبًا نعم، بعد أن ننظر فيه: على ماذا يعمل، وهل الكود متاح، وهل تستطيع الاستضافة حمله. وأحيانًا تكون الإجابة الصادقة أن إعادة البناء أرخص من التولي، ونقولها قبل التسعير.',
+          },
+          {
+            q: 'أين يُستضاف الموقع؟',
+            a: 'على استضافة تناسب البناء، في حساب باسمك. وتبقى لك بيانات الدخول والنطاق والقدرة على الانتقال، أيًا كان ما يحدث لنا.',
+          },
+          {
+            q: 'ما الذي لا يغطيه الدعم؟',
+            a: 'المزايا الجديدة وإعادة التصميم وكل ما ينتج عن تغيير خدمة خارجية لقواعدها. تُسعّر هذه كأعمال ولا تُخفى داخل خطة شهرية، لتبقى الخطة صادقة فيما تفعله.',
+          },
+        ],
+      },
+    },
+  },
 ];
 
 export const servicePage = (id: ServiceId) => servicePages.find((page) => page.id === id);

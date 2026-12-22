@@ -26,6 +26,8 @@ const FOOTER_SERVICE_SLUGS: Record<string, string> = {
   ecommerce: 'ecommerce-website',
   webapp: 'web-app-development',
   mobile: 'mobile-app-development',
+  uiux: 'ui-ux-design',
+  support: 'hosting-and-support',
 };
 
 export function Footer({ lang, dict, nav, services }: FooterProps) {
