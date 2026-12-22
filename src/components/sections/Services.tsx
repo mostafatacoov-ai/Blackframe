@@ -34,6 +34,8 @@ const stack = ['Next.js', 'React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Vit
 const SERVICE_SLUGS: Record<string, string> = {
   website: 'website-design',
   ecommerce: 'ecommerce-website',
+  webapp: 'web-app-development',
+  mobile: 'mobile-app-development',
 };
 
 export function Services({ lang, dict }: { lang: Locale; dict: Dictionary['services'] }) {
