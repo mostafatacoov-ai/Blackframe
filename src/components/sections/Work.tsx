@@ -131,7 +131,7 @@ function ProjectCard({
           <div className="relative aspect-[16/10] overflow-hidden bg-zinc-950">
             <Image
               src={loadLong && project.images.long ? project.images.long : project.images.cover}
-              alt=""
+              alt={`${project.name} — ${project.content[lang].industry}`}
               fill
               sizes={featured ? '(min-width: 1024px) 760px, 100vw' : '(min-width: 1024px) 600px, 100vw'}
               className={`object-cover object-top ${
