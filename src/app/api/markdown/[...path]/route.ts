@@ -1,9 +1,11 @@
 import { blogIndexPath, blogPostPath } from '@/config/blog';
 import { pagePath, sitePages } from '@/config/pages';
+import { servicePath } from '@/config/services';
 import { isLocale, siteConfig } from '@/config/site';
 import { postBySlug } from '@/content/blog/posts';
+import { servicePageBySlug } from '@/content/services';
 import { getDictionary } from '@/i18n/dictionaries';
-import { blogIndexMarkdown, pageMarkdown, postMarkdown } from '@/lib/site/markdown';
+import { blogIndexMarkdown, pageMarkdown, postMarkdown, servicePageMarkdown } from '@/lib/site/markdown';
 
 const headers = (canonical: string, lang: string) => ({
   'Content-Type': 'text/markdown; charset=utf-8',
@@ -37,6 +39,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
     if (!post) return new Response('Not found\n', { status: 404 });
     return new Response(postMarkdown(lang, dict, post), {
       headers: headers(`${siteConfig.url}${blogPostPath(lang, post.slug)}`, lang),
+    });
+  }
+
+  // A service page.
+  const service = first ? servicePageBySlug(first) : undefined;
+  if (service) {
+    return new Response(servicePageMarkdown(lang, dict, service), {
+      headers: headers(`${siteConfig.url}${servicePath(lang, service.slug)}`, lang),
     });
   }
 

@@ -1,8 +1,10 @@
 import type { Dictionary } from '@/i18n/dictionaries';
 import { blogIndexPath, blogPostPath } from '@/config/blog';
 import { pagePath, sitePage, type PageId } from '@/config/pages';
+import { servicePath } from '@/config/services';
 import { siteConfig, type Locale } from '@/config/site';
 import type { Post } from '@/content/blog/posts';
+import type { ServicePage } from '@/content/services';
 import { projects } from '@/data/projects';
 import type { Question } from './faq';
 import { pageTexts, shareImage } from './metadata';
@@ -293,8 +295,7 @@ const breadcrumbAt = (lang: Locale, dict: Dictionary, name: string, url: string,
   ],
 });
 
-const faqPageAt = (lang: Locale, url: string, questions: Question[]): Node => ({
-  '@type': 'FAQPage',
+const faqPageAt = (lang: Locale, url: string, questions: Question[]): Node => ({  '@type': 'FAQPage',
   '@id': `${url}#faq`,
   inLanguage: lang,
   isPartOf: { '@id': `${url}#webpage` },
@@ -304,3 +305,45 @@ const faqPageAt = (lang: Locale, url: string, questions: Question[]): Node => ({
     acceptedAnswer: { '@type': 'Answer', text: a },
   })),
 });
+
+/** One service page: WebPage + Service + BreadcrumbList + FAQPage, all tied to the Organization. */
+export function servicePageGraph(lang: Locale, dict: Dictionary, page: ServicePage): Node {
+  const url = absolute(servicePath(lang, page.slug));
+  const copy = page.copy[lang];
+  return graph(
+    organization(lang, dict),
+    website(),
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: copy.meta.title,
+      description: copy.meta.description,
+      inLanguage: lang,
+      isPartOf: WEBSITE,
+      datePublished: page.updated,
+      dateModified: page.updated,
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+      mainEntity: { '@id': `${url}#service` },
+      primaryImageOfPage: { '@type': 'ImageObject', url: absolute(shareImage(lang, page.cover)), width: 1200, height: 630 },
+    },
+    breadcrumbAt(lang, dict, copy.crumb, url),
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: copy.title,
+      serviceType: copy.eyebrow,
+      description: copy.meta.description,
+      url,
+      provider: ORGANIZATION,
+      areaServed: AREAS,
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: absolute(pagePath(lang, 'home')),
+        availableLanguage: ['ar', 'en'],
+      },
+      image: absolute(shareImage(lang, page.cover)),
+    },
+    ...(copy.faq.length > 0 ? [faqPageAt(lang, url, copy.faq)] : [])
+  );
+}

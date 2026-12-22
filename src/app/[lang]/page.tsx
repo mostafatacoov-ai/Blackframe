@@ -35,7 +35,7 @@ export default async function HomePage({ params }: { params: Params }) {
       <Hero dict={dict.hero} pauseLabel={dict.common.pause} playLabel={dict.common.play} />
       <Clients dict={dict.clients} pauseLabel={dict.common.pause} playLabel={dict.common.play} />
       {offer24.enabled && <Offer lang={lang} dict={dict.offer} page={dict.offer_page} />}
-      <Services dict={dict.services} />
+      <Services lang={lang} dict={dict.services} />
       <Work lang={lang} dict={dict.work} />
       <Printing lang={lang} dict={dict.printing} page={dict.printing_page} />
       <About dict={dict.about} />

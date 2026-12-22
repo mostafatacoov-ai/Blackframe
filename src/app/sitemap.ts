@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { blogIndexPath, blogPostPath } from '@/config/blog';
 import { pagePath, sitePages } from '@/config/pages';
+import { servicePath } from '@/config/services';
 import { locales, siteConfig } from '@/config/site';
+import { servicePages } from '@/content/services';
 import { posts } from '@/content/blog/posts';
 import { shareImage } from '@/lib/site/metadata';
 
@@ -38,5 +40,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  return [...pages, ...blogIndex, ...articles];
+  const services = servicePages.flatMap((service) =>
+    locales.map((lang) => {
+      const url = (l: (typeof locales)[number]) => `${siteConfig.url}${servicePath(l, service.slug)}`;
+      return {
+        url: url(lang),
+        lastModified: service.updated,
+        alternates: { languages: { en: url('en'), ar: url('ar'), 'x-default': url('en') } },
+        images: [`${siteConfig.url}${shareImage(lang, service.cover)}`],
+      };
+    })
+  );
+
+  return [...pages, ...services, ...blogIndex, ...articles];
 }
