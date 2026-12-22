@@ -9,6 +9,7 @@ import { siteConfig, whatsappLink, type Locale } from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
 import { SectionLink } from '@/components/ui/SectionLink';
 import { WhatsAppIcon } from '@/components/ui/icons';
+import { SocialLinks } from '@/components/ui/SocialLinks';
 
 const SECTIONS = ['services', 'work', 'printing', 'about', 'process', 'contact'] as const;
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -17,9 +18,10 @@ interface NavbarProps {
   lang: Locale;
   nav: Dictionary['navbar'];
   common: Dictionary['common'];
+  social: Dictionary['footer']['social'];
 }
 
-export function Navbar({ lang, nav, common }: NavbarProps) {
+export function Navbar({ lang, nav, common, social }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
@@ -267,6 +269,7 @@ export function Navbar({ lang, nav, common }: NavbarProps) {
             <a href={`mailto:${siteConfig.email}`} dir="ltr" className="block py-2 text-center text-sm text-zinc-400 hover:text-white">
               {siteConfig.email}
             </a>
+            <SocialLinks labels={social} className="justify-center pt-1" onNavigate={closeMenu} />
           </div>
         </nav>
       </div>

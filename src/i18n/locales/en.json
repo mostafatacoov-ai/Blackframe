@@ -635,6 +635,13 @@
   "footer": {
     "big_cta": "Have a project? Let's talk.",
     "tagline": "Websites, online stores, web platforms and mobile apps, designed and engineered by Black Frame. Resin 3D printing, too.",
+    "follow": "Follow us",
+    "social": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok"
+    },
     "explore": "Explore",
     "services": "Services",
     "contact": "Contact",

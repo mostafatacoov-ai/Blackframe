@@ -21,12 +21,21 @@ export const siteConfig = {
   whatsapp: '201013320864',
   // Add real profile URLs to show them in the footer. Empty values are hidden.
   social: {
-    linkedin: '',
-    instagram: '',
+    facebook: 'https://www.facebook.com/people/Black-Frame/61594095658184/',
+    instagram: 'https://www.instagram.com/blackframe.group.eg/',
+    linkedin: 'https://www.linkedin.com/company/blackframe-group/',
+    tiktok: 'https://www.tiktok.com/@black.frame.group',
     x: '',
     behance: '',
   },
 } as const;
+
+export type SocialKey = keyof typeof siteConfig.social;
+
+/** The profiles that are actually set, in the order above. */
+export const socialLinks = (Object.keys(siteConfig.social) as SocialKey[])
+  .filter((key) => siteConfig.social[key])
+  .map((key) => ({ key, href: siteConfig.social[key] }));
 
 /** The "website in 24 hours" offer. Set `enabled` to false to take it off the site. */
 export const offer24 = {

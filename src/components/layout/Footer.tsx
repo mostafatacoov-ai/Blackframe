@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { pagePath } from '@/config/pages';
-import { offer24, siteConfig, whatsappLink, type Locale } from '@/config/site';
+import { offer24, siteConfig, socialLinks, whatsappLink, type Locale } from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
 import { SectionLink } from '@/components/ui/SectionLink';
+import { SocialLinks } from '@/components/ui/SocialLinks';
 
 interface FooterProps {
   lang: Locale;
@@ -17,17 +18,8 @@ const SECTIONS = ['services', 'work', 'printing', 'about', 'process', 'contact']
 
 const LINK = 'text-zinc-400 transition-colors hover:text-white';
 
-const SOCIAL_LABELS: Record<keyof typeof siteConfig.social, string> = {
-  linkedin: 'LinkedIn',
-  instagram: 'Instagram',
-  x: 'X',
-  behance: 'Behance',
-};
-
 export function Footer({ lang, dict, nav, services }: FooterProps) {
-  const socials = (Object.keys(siteConfig.social) as Array<keyof typeof siteConfig.social>).filter(
-    (key) => siteConfig.social[key]
-  );
+  const socials = socialLinks;
   const wa = whatsappLink();
 
   return (
@@ -57,20 +49,12 @@ export function Footer({ lang, dict, nav, services }: FooterProps) {
             <Logo lang={lang} imageClassName="h-16 w-auto" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-zinc-400">{dict.tagline}</p>
             {socials.length > 0 && (
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {socials.map((key) => (
-                  <li key={key}>
-                    <a
-                      href={siteConfig.social[key]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="chip transition-colors hover:border-white/30 hover:text-white"
-                    >
-                      {SOCIAL_LABELS[key]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <h2 className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                  {dict.follow}
+                </h2>
+                <SocialLinks labels={dict.social} className="mt-3" />
+              </>
             )}
           </div>
 
