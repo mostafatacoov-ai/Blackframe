@@ -1,6 +1,8 @@
 import type { Dictionary } from '@/i18n/dictionaries';
+import { blogIndexPath, blogPostPath } from '@/config/blog';
 import { pagePath, sitePage, type PageId } from '@/config/pages';
 import { siteConfig, type Locale } from '@/config/site';
+import type { Post } from '@/content/blog/posts';
 import { projects } from '@/data/projects';
 import type { Question } from './faq';
 import { pageTexts, shareImage } from './metadata';
@@ -200,3 +202,105 @@ export const privacyGraph = (lang: Locale, dict: Dictionary): Node =>
     webPage(lang, dict, 'privacy', { breadcrumb: { '@id': `${pageUrl(lang, 'privacy')}#breadcrumb` } }),
     breadcrumb(lang, dict, 'privacy', dict.privacy.crumb)
   );
+
+/** The blog index: a Blog node with every article in it, so the list is machine-readable. */
+export const blogGraph = (lang: Locale, dict: Dictionary, posts: Post[]): Node => {
+  const url = absolute(blogIndexPath(lang));
+  return graph(
+    organization(lang, dict),
+    website(),
+    {
+      '@type': 'CollectionPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: dict.blog.meta.title,
+      description: dict.blog.meta.description,
+      inLanguage: lang,
+      isPartOf: WEBSITE,
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+    },
+    breadcrumbAt(lang, dict, dict.blog.crumb, url),
+    {
+      '@type': 'Blog',
+      '@id': `${url}#blog`,
+      name: dict.blog.title,
+      description: dict.blog.subtitle,
+      inLanguage: lang,
+      isPartOf: { '@id': `${url}#webpage` },
+      publisher: ORGANIZATION,
+      blogPost: posts.map((post) => ({
+        '@type': 'BlogPosting',
+        '@id': `${absolute(blogPostPath(lang, post.slug))}#article`,
+        headline: post.copy[lang].title,
+        url: absolute(blogPostPath(lang, post.slug)),
+        datePublished: post.date,
+        dateModified: post.updated,
+        inLanguage: lang,
+      })),
+    }
+  );
+};
+
+/** One article: BlogPosting + BreadcrumbList + FAQPage, linked to the site's Organization. */
+export function articleGraph(lang: Locale, dict: Dictionary, post: Post): Node {
+  const url = absolute(blogPostPath(lang, post.slug));
+  const copy = post.copy[lang];
+  return graph(
+    organization(lang, dict),
+    website(),
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      headline: copy.title,
+      description: copy.description,
+      inLanguage: lang,
+      datePublished: post.date,
+      dateModified: post.updated,
+      articleSection: dict.blog.categories[post.category],
+      image: absolute(shareImage(lang, post.cover)),
+      url,
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+      author: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
+      publisher: ORGANIZATION,
+      isPartOf: WEBSITE,
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: copy.title,
+      description: copy.description,
+      inLanguage: lang,
+      isPartOf: WEBSITE,
+      datePublished: post.date,
+      dateModified: post.updated,
+      primaryImageOfPage: { '@type': 'ImageObject', url: absolute(shareImage(lang, post.cover)), width: 1200, height: 630 },
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+    },
+    breadcrumbAt(lang, dict, copy.title, url),
+    ...(copy.faq.length > 0 ? [faqPageAt(lang, url, copy.faq)] : [])
+  );
+}
+
+/** Breadcrumb for a page that is two levels below home (Home / Blog / article). */
+const breadcrumbAt = (lang: Locale, dict: Dictionary, name: string, url: string, parent?: { name: string; url: string }): Node => ({
+  '@type': 'BreadcrumbList',
+  '@id': `${url}#breadcrumb`,
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: dict.common.home, item: absolute(pagePath(lang, 'home')) },
+    ...(parent ? [{ '@type': 'ListItem', position: 2, name: parent.name, item: parent.url }] : []),
+    { '@type': 'ListItem', position: parent ? 3 : 2, name, item: url },
+  ],
+});
+
+const faqPageAt = (lang: Locale, url: string, questions: Question[]): Node => ({
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  inLanguage: lang,
+  isPartOf: { '@id': `${url}#webpage` },
+  mainEntity: questions.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+});
