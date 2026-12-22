@@ -1,5 +1,8 @@
 import { ArrowRight, Boxes, Check, CodeXml, LayoutDashboard, LifeBuoy, PenTool, ShoppingBag, Smartphone, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
 import type { Dictionary } from '@/i18n/dictionaries';
+import { servicePath } from '@/config/services';
+import type { Locale } from '@/config/site';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SpotlightGroup } from '@/components/ui/SpotlightGroup';
 import { ServiceArt } from '@/components/ui/ServiceArt';
@@ -27,7 +30,13 @@ const spans: Record<string, string> = {
 
 const stack = ['Next.js', 'React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Vite', 'React Native'];
 
-export function Services({ dict }: { dict: Dictionary['services'] }) {
+/** The services that have a page of their own, by the id used in the dictionary. */
+const SERVICE_SLUGS: Record<string, string> = {
+  website: 'website-design',
+  ecommerce: 'ecommerce-website',
+};
+
+export function Services({ lang, dict }: { lang: Locale; dict: Dictionary['services'] }) {
   return (
     <section id="services" className="section">
       <div className="container-x">
@@ -52,7 +61,13 @@ export function Services({ dict }: { dict: Dictionary['services'] }) {
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-accent transition-colors duration-300 group-hover:border-brand-accent/40 group-hover:bg-brand-accent/10">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <h3 className="font-display text-xl font-semibold text-white">{item.title}</h3>
+                      <h3 className="font-display text-xl font-semibold text-white">
+                        {SERVICE_SLUGS[item.id] ? (
+                          <Link href={servicePath(lang, SERVICE_SLUGS[item.id])}>{item.title}</Link>
+                        ) : (
+                          item.title
+                        )}
+                      </h3>
                     </div>
                     <p className="mt-4 text-[15px] leading-relaxed text-zinc-400">{item.description}</p>
                     <ul className="mt-5 space-y-2.5 text-sm text-zinc-300">

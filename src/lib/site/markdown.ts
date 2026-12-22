@@ -1,8 +1,10 @@
 import type { Dictionary } from '@/i18n/dictionaries';
 import { blogIndexPath, blogIndexMarkdownPath, blogPostMarkdownPath, blogPostPath } from '@/config/blog';
 import { markdownPath, pagePath, sitePage, sitePages, type PageId } from '@/config/pages';
+import { servicePath } from '@/config/services';
 import { offer24, siteConfig, whatsappLink, type Locale } from '@/config/site';
 import { sortedPosts, type Post } from '@/content/blog/posts';
+import { servicePages, type ServicePage } from '@/content/services';
 import { projects } from '@/data/projects';
 import { homeQuestions, type Question } from './faq';
 import { pageTexts } from './metadata';
@@ -169,6 +171,12 @@ export function llmsTxt(en: Dictionary, ar: Dictionary): string {
     ].filter((line) => typeof line === 'string')),
     `## Pages in English\n\n${entries('en', en)}`,
     `## Pages in Arabic\n\n${entries('ar', ar)}`,
+    `## Services\n\n${servicePages
+      .map((page) => {
+        const copy = page.copy.en;
+        return `- ${link(copy.eyebrow, absolute(servicePath('en', page.slug)))}: ${copy.meta.description}`;
+      })
+      .join('\n')}`,
     `## Portfolio\n\n${projects
       .map((p) => `- ${link(p.name, p.url)}: ${p.content.en.summary}`)
       .join('\n')}`,
@@ -178,5 +186,24 @@ export function llmsTxt(en: Dictionary, ar: Dictionary): string {
     `## Articles in Arabic\n\n${sortedPosts
       .map((p) => `- ${link(p.copy.ar.title, absolute(blogPostMarkdownPath('ar', p.slug)))}: ${p.copy.ar.description}`)
       .join('\n')}`,
+  ]);
+}
+
+/** One service page as Markdown, for AI assistants and other programs. */
+export function servicePageMarkdown(lang: Locale, dict: Dictionary, page: ServicePage): string {
+  const copy = page.copy[lang];
+  const sections = copy.sections
+    .map((section) => [`## ${section.title}`, section.text, section.items ? list(section.items) : ''].filter(Boolean).join('\n\n'))
+    .join('\n\n');
+
+  return join([
+    `# ${copy.title}`,
+    absolute(servicePath(lang, page.slug)),
+    `> ${copy.meta.description}`,
+    copy.intro,
+    sections,
+    `## ${copy.fit.title}\n\n${copy.fit.text}\n\n**${copy.fit.yes_title}**\n\n${list(copy.fit.yes)}\n\n**${copy.fit.no_title}**\n\n${list(copy.fit.no)}\n\n${copy.fit.note}`,
+    copy.faq.length > 0 && `## ${copy.faq_title}\n\n${questions(copy.faq)}`,
+    contact(lang, dict),
   ]);
 }
