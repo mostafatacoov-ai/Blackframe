@@ -1,7 +1,7 @@
 import { ArrowRight, Boxes, Check, CodeXml, LayoutDashboard, LifeBuoy, PenTool, ShoppingBag, Smartphone, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { Dictionary } from '@/i18n/dictionaries';
-import { servicePath } from '@/config/services';
+import { SERVICE_SLUGS_BY_KEY, servicePath } from '@/config/services';
 import type { Locale } from '@/config/site';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SpotlightGroup } from '@/components/ui/SpotlightGroup';
@@ -30,16 +30,6 @@ const spans: Record<string, string> = {
 
 const stack = ['Next.js', 'React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Vite', 'React Native'];
 
-/** The services that have a page of their own, by the id used in the dictionary. */
-const SERVICE_SLUGS: Record<string, string> = {
-  website: 'website-design',
-  ecommerce: 'ecommerce-website',
-  webapp: 'web-app-development',
-  mobile: 'mobile-app-development',
-  uiux: 'ui-ux-design',
-  support: 'hosting-and-support',
-};
-
 export function Services({ lang, dict }: { lang: Locale; dict: Dictionary['services'] }) {
   return (
     <section id="services" className="section">
@@ -66,8 +56,13 @@ export function Services({ lang, dict }: { lang: Locale; dict: Dictionary['servi
                         <Icon className="h-5 w-5" />
                       </span>
                       <h3 className="font-display text-xl font-semibold text-white">
-                        {SERVICE_SLUGS[item.id] ? (
-                          <Link href={servicePath(lang, SERVICE_SLUGS[item.id])}>{item.title}</Link>
+                        {SERVICE_SLUGS_BY_KEY[item.id] ? (
+                          <Link
+                            href={servicePath(lang, SERVICE_SLUGS_BY_KEY[item.id])}
+                            className="transition-colors hover:text-brand-accent"
+                          >
+                            {item.title}
+                          </Link>
                         ) : (
                           item.title
                         )}
@@ -85,11 +80,20 @@ export function Services({ lang, dict }: { lang: Locale; dict: Dictionary['servi
                     {item.id === 'print3d' ? (
                       <a
                         href="#printing"
-                        className="mt-6 inline-flex items-center gap-1.5 self-start py-1 text-sm font-semibold text-white transition-colors hover:text-brand-accent"
+                        className="mt-auto inline-flex items-center gap-1.5 self-start pt-6 text-sm font-semibold text-white transition-colors hover:text-brand-accent"
                       >
                         {dict.print3d_link}
                         <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                       </a>
+                    ) : SERVICE_SLUGS_BY_KEY[item.id] ? (
+                      <Link
+                        href={servicePath(lang, SERVICE_SLUGS_BY_KEY[item.id])}
+                        className="mt-auto inline-flex items-center gap-1.5 self-start pt-6 text-sm font-semibold text-white transition-colors hover:text-brand-accent"
+                      >
+                        {dict.explore_service}
+                        <span className="sr-only">: {item.title}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+                      </Link>
                     ) : (
                       <a
                         href="#contact"

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { blogIndexPath } from '@/config/blog';
-import { servicePath } from '@/config/services';
+import { SERVICE_SLUGS_BY_KEY, servicePath } from '@/config/services';
 import { pagePath } from '@/config/pages';
 import { offer24, siteConfig, socialLinks, whatsappLink, type Locale } from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
@@ -19,16 +19,6 @@ interface FooterProps {
 const SECTIONS = ['services', 'work', 'printing', 'about', 'process', 'contact'] as const;
 
 const LINK = 'text-zinc-400 transition-colors hover:text-white';
-
-/** Services that have a page of their own; the rest still point at the services section. */
-const FOOTER_SERVICE_SLUGS: Record<string, string> = {
-  website: 'website-design',
-  ecommerce: 'ecommerce-website',
-  webapp: 'web-app-development',
-  mobile: 'mobile-app-development',
-  uiux: 'ui-ux-design',
-  support: 'hosting-and-support',
-};
 
 export function Footer({ lang, dict, nav, services }: FooterProps) {
   const socials = socialLinks;
@@ -92,8 +82,8 @@ export function Footer({ lang, dict, nav, services }: FooterProps) {
                   <Link href={pagePath(lang, 'printing')} className={LINK}>
                     {s.title}
                   </Link>
-                ) : FOOTER_SERVICE_SLUGS[s.id] ? (
-                  <Link href={servicePath(lang, FOOTER_SERVICE_SLUGS[s.id])} className={LINK}>
+                ) : SERVICE_SLUGS_BY_KEY[s.id] ? (
+                  <Link href={servicePath(lang, SERVICE_SLUGS_BY_KEY[s.id])} className={LINK}>
                     {s.title}
                   </Link>
                 ) : (

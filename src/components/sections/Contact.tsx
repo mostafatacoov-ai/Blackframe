@@ -47,6 +47,12 @@ const EMPTY: FormState = {
 const PRESETS: Record<ContactPreset, Pick<FormState, 'projectType' | 'offer24'>> = {
   offer24: { projectType: 'website', offer24: offer24.enabled },
   print3d: { projectType: 'print3d', offer24: false },
+  website: { projectType: 'website', offer24: false },
+  ecommerce: { projectType: 'ecommerce', offer24: false },
+  webapp: { projectType: 'webapp', offer24: false },
+  mobile: { projectType: 'mobile', offer24: false },
+  uiux: { projectType: 'uiux', offer24: false },
+  other: { projectType: 'other', offer24: false },
 };
 
 const TIMEOUT_MS = 30_000;

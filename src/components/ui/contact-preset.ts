@@ -5,7 +5,15 @@
  * shared elsewhere and before the page's script has loaded. On the page itself the form is told directly.
  */
 
-export type ContactPreset = 'offer24' | 'print3d';
+export type ContactPreset =
+  | 'offer24'
+  | 'print3d'
+  | 'website'
+  | 'ecommerce'
+  | 'webapp'
+  | 'mobile'
+  | 'uiux'
+  | 'other';
 
 export const CONTACT_FORM_ID = 'contact-form';
 
@@ -14,6 +22,12 @@ const EVENT = 'contact-preset';
 const QUERY: Record<ContactPreset, [name: string, value: string]> = {
   offer24: ['offer', '24h'],
   print3d: ['service', 'print3d'],
+  website: ['service', 'website'],
+  ecommerce: ['service', 'ecommerce'],
+  webapp: ['service', 'webapp'],
+  mobile: ['service', 'mobile'],
+  uiux: ['service', 'uiux'],
+  other: ['service', 'other'],
 };
 
 export const presetHref = (preset: ContactPreset) => `?${QUERY[preset].join('=')}#${CONTACT_FORM_ID}`;

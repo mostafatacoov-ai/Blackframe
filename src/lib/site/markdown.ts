@@ -1,8 +1,8 @@
 import type { Dictionary } from '@/i18n/dictionaries';
 import { blogIndexPath, blogIndexMarkdownPath, blogPostMarkdownPath, blogPostPath } from '@/config/blog';
 import { markdownPath, pagePath, sitePage, sitePages, type PageId } from '@/config/pages';
-import { servicePath } from '@/config/services';
-import { offer24, siteConfig, whatsappLink, type Locale } from '@/config/site';
+import { SERVICE_SLUGS_BY_KEY, serviceMarkdownPath, servicePath } from '@/config/services';
+import { offer24, siteConfig, socialLinks, whatsappLink, type Locale } from '@/config/site';
 import { sortedPosts, type Post } from '@/content/blog/posts';
 import { servicePages, type ServicePage } from '@/content/services';
 import { projects } from '@/data/projects';
@@ -43,9 +43,17 @@ function home(lang: Locale, dict: Dictionary): string {
       `## ${dict.offer.eyebrow}\n\n${dict.offer.title_ask} ${dict.offer.title_receive} ${dict.offer.subtitle}\n\n${dict.offer.clock_text}\n\n${link(dict.offer_page.crumb, absolute(pagePath(lang, 'offer')))}`,
     `## ${dict.navbar.services}`,
     dict.services.items
-      .map((item) => `### ${item.title}\n\n${item.description}\n\n${list(item.points)}`)
+      .map((item) => {
+        const dedicated =
+          item.id === 'print3d'
+            ? absolute(pagePath(lang, 'printing'))
+            : SERVICE_SLUGS_BY_KEY[item.id]
+              ? absolute(servicePath(lang, SERVICE_SLUGS_BY_KEY[item.id]))
+              : null;
+        return `### ${item.title}\n\n${item.description}\n\n${list(item.points)}${dedicated ? `\n\n${link(item.title, dedicated)}` : ''}`;
+      })
       .join('\n\n'),
-    link(dict.printing_page.crumb, absolute(pagePath(lang, 'printing'))),
+    `## ${dict.blog.crumb}\n\n${dict.blog.subtitle}\n\n${link(dict.blog.title, absolute(blogIndexPath(lang)))}`,
     `## ${dict.work.title}`,
     projects
       .map((project) => {
@@ -125,13 +133,15 @@ export function postMarkdown(lang: Locale, dict: Dictionary, post: Post): string
     })
     .join('\n\n');
 
+  const ctaUrl = `${absolute(pagePath(lang, copy.cta.page))}${copy.cta.anchor ? `#${copy.cta.anchor}` : ''}`;
+
   return join([
     `# ${copy.title}`,
-    absolute(blogPostPath(lang, post.slug)),
+    `${absolute(blogPostPath(lang, post.slug))} · ${dict.blog.categories[post.category]} · ${post.updated}`,
     `> ${copy.description}`,
     `${copy.intro}\n\n${body}`,
     copy.faq.length > 0 && `## ${dict.blog.faq_title}\n\n${questions(copy.faq)}`,
-    `## ${copy.cta.title}\n\n${copy.cta.text} ${link(copy.cta.label, absolute(pagePath(lang, copy.cta.page)))}`,
+    `## ${copy.cta.title}\n\n${copy.cta.text} ${link(copy.cta.label, ctaUrl)}`,
     contact(lang, dict),
   ]);
 }
@@ -152,12 +162,22 @@ export function blogIndexMarkdown(lang: Locale, dict: Dictionary): string {
   ]);
 }
 
-/** https://llmstxt.org: a short guide to the site for AI assistants. */
+/** https://llmstxt.org: a complete bilingual guide to the site for AI assistants. */
 export function llmsTxt(en: Dictionary, ar: Dictionary): string {
   const entries = (lang: Locale, dict: Dictionary) =>
     sitePages
       .map(({ id }) => `- ${link(pageTexts(dict, id).title, absolute(markdownPath(lang, id)))}: ${pageTexts(dict, id).description}`)
       .join('\n');
+
+  const serviceEntries = (lang: Locale) =>
+    servicePages
+      .map((page) => {
+        const copy = page.copy[lang];
+        return `- ${link(copy.eyebrow, absolute(serviceMarkdownPath(lang, page.slug)))}: ${copy.meta.description}`;
+      })
+      .join('\n');
+
+  const profiles = socialLinks.map((s) => s.href).join(', ');
 
   return join([
     `# ${siteConfig.name}`,
@@ -165,18 +185,15 @@ export function llmsTxt(en: Dictionary, ar: Dictionary): string {
     list([
       `Based in: ${en.contact.location}. ${en.contact.location_note}.`,
       `Services: ${en.services.items.map((item) => item.title).join('; ')}.`,
-      `Languages: Arabic and English.`,
+      `Languages: Arabic and English (full bilingual RTL and LTR).`,
       offer24.enabled && `24-hour website: ${en.offer.subtitle} ${en.offer.clock_text}`,
       `Contact: ${siteConfig.email}, ${siteConfig.phoneDisplay} (phone and WhatsApp), or the form at ${absolute('/en#contact')}`,
+      profiles && `Profiles: ${profiles}`,
     ].filter((line) => typeof line === 'string')),
-    `## Pages in English\n\n${entries('en', en)}`,
-    `## Pages in Arabic\n\n${entries('ar', ar)}`,
-    `## Services\n\n${servicePages
-      .map((page) => {
-        const copy = page.copy.en;
-        return `- ${link(copy.eyebrow, absolute(servicePath('en', page.slug)))}: ${copy.meta.description}`;
-      })
-      .join('\n')}`,
+    `## Pages in English\n\n${entries('en', en)}\n- ${link(en.blog.meta.title, absolute(blogIndexMarkdownPath('en')))}: ${en.blog.meta.description}`,
+    `## Pages in Arabic\n\n${entries('ar', ar)}\n- ${link(ar.blog.meta.title, absolute(blogIndexMarkdownPath('ar')))}: ${ar.blog.meta.description}`,
+    `## Services in English\n\n${serviceEntries('en')}`,
+    `## Services in Arabic\n\n${serviceEntries('ar')}`,
     `## Portfolio\n\n${projects
       .map((p) => `- ${link(p.name, p.url)}: ${p.content.en.summary}`)
       .join('\n')}`,

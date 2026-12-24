@@ -1,7 +1,7 @@
 import type { Dictionary } from '@/i18n/dictionaries';
 import { blogIndexPath, blogPostPath } from '@/config/blog';
 import { pagePath, sitePage, type PageId } from '@/config/pages';
-import { servicePath } from '@/config/services';
+import { SERVICE_SLUGS_BY_KEY, servicePath } from '@/config/services';
 import { siteConfig, type Locale } from '@/config/site';
 import type { Post } from '@/content/blog/posts';
 import type { ServicePage } from '@/content/services';
@@ -20,6 +20,12 @@ const absolute = (path: string) => `${siteConfig.url}${path}`;
 const ORGANIZATION = { '@id': `${siteConfig.url}/#organization` };
 const WEBSITE = { '@id': `${siteConfig.url}/#website` };
 const pageUrl = (lang: Locale, id: PageId) => absolute(pagePath(lang, id));
+
+const serviceUrlForKey = (lang: Locale, key: string): string | undefined => {
+  if (key === 'print3d') return pageUrl(lang, 'printing');
+  const slug = SERVICE_SLUGS_BY_KEY[key];
+  return slug ? absolute(servicePath(lang, slug)) : undefined;
+};
 
 const AREAS = [
   { '@type': 'Country', name: 'Egypt' },
@@ -52,15 +58,18 @@ function organization(lang: Locale, dict: Dictionary): Node {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: dict.navbar.services,
-      itemListElement: dict.services.items.map((item) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: item.title,
-          description: item.description,
-          ...(item.id === 'print3d' && { url: pageUrl(lang, 'printing') }),
-        },
-      })),
+      itemListElement: dict.services.items.map((item) => {
+        const url = serviceUrlForKey(lang, item.id);
+        return {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: item.title,
+            description: item.description,
+            ...(url && { url }),
+          },
+        };
+      }),
     },
     knowsLanguage: ['ar', 'en'],
     ...(profiles.length > 0 && { sameAs: profiles }),
@@ -123,21 +132,24 @@ const graph = (...nodes: Node[]): Node => ({ '@context': 'https://schema.org', '
  * as services rather than as catalogue lines. A service gets a `url` only when it has a page.
  */
 const serviceNodes = (lang: Locale, dict: Dictionary): Node[] =>
-  dict.services.items.map((item) => ({
-    '@type': 'Service',
-    '@id': `${siteConfig.url}/#service-${item.id}`,
-    name: item.title,
-    description: item.description,
-    serviceType: item.title,
-    provider: ORGANIZATION,
-    areaServed: AREAS,
-    availableChannel: {
-      '@type': 'ServiceChannel',
-      serviceUrl: pageUrl(lang, 'home'),
-      availableLanguage: ['ar', 'en'],
-    },
-    ...(item.id === 'print3d' && { url: pageUrl(lang, 'printing') }),
-  }));
+  dict.services.items.map((item) => {
+    const url = serviceUrlForKey(lang, item.id);
+    return {
+      '@type': 'Service',
+      '@id': `${siteConfig.url}/#service-${item.id}`,
+      name: item.title,
+      description: item.description,
+      serviceType: item.title,
+      provider: ORGANIZATION,
+      areaServed: AREAS,
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: url ?? pageUrl(lang, 'home'),
+        availableLanguage: ['ar', 'en'],
+      },
+      ...(url && { url }),
+    };
+  });
 
 export const homeGraph = (lang: Locale, dict: Dictionary, questions: Question[]): Node =>
   graph(
@@ -201,7 +213,10 @@ export const privacyGraph = (lang: Locale, dict: Dictionary): Node =>
   graph(
     organization(lang, dict),
     website(),
-    webPage(lang, dict, 'privacy', { breadcrumb: { '@id': `${pageUrl(lang, 'privacy')}#breadcrumb` } }),
+    webPage(lang, dict, 'privacy', {
+      about: ORGANIZATION,
+      breadcrumb: { '@id': `${pageUrl(lang, 'privacy')}#breadcrumb` },
+    }),
     breadcrumb(lang, dict, 'privacy', dict.privacy.crumb)
   );
 
@@ -219,6 +234,7 @@ export const blogGraph = (lang: Locale, dict: Dictionary, posts: Post[]): Node =
       description: dict.blog.meta.description,
       inLanguage: lang,
       isPartOf: WEBSITE,
+      primaryImageOfPage: { '@type': 'ImageObject', url: absolute(shareImage(lang, 'home')), width: 1200, height: 630 },
       breadcrumb: { '@id': `${url}#breadcrumb` },
     },
     breadcrumbAt(lang, dict, dict.blog.crumb, url),
@@ -234,19 +250,31 @@ export const blogGraph = (lang: Locale, dict: Dictionary, posts: Post[]): Node =
         '@type': 'BlogPosting',
         '@id': `${absolute(blogPostPath(lang, post.slug))}#article`,
         headline: post.copy[lang].title,
+        description: post.copy[lang].description,
         url: absolute(blogPostPath(lang, post.slug)),
         datePublished: post.date,
         dateModified: post.updated,
         inLanguage: lang,
+        author: ORGANIZATION,
       })),
     }
   );
 };
 
-/** One article: BlogPosting + BreadcrumbList + FAQPage, linked to the site's Organization. */
+/** One article: BlogPosting + 3-level BreadcrumbList + FAQPage, linked to the site's Organization. */
 export function articleGraph(lang: Locale, dict: Dictionary, post: Post): Node {
   const url = absolute(blogPostPath(lang, post.slug));
+  const blogUrl = absolute(blogIndexPath(lang));
   const copy = post.copy[lang];
+  const wordCount = [
+    copy.intro,
+    ...copy.blocks.flatMap((b) => ('items' in b ? b.items : [b.text])),
+  ]
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   return graph(
     organization(lang, dict),
     website(),
@@ -258,13 +286,15 @@ export function articleGraph(lang: Locale, dict: Dictionary, post: Post): Node {
       inLanguage: lang,
       datePublished: post.date,
       dateModified: post.updated,
+      timeRequired: `PT${post.minutes}M`,
+      wordCount,
       articleSection: dict.blog.categories[post.category],
       image: absolute(shareImage(lang, post.cover)),
       url,
       mainEntityOfPage: { '@id': `${url}#webpage` },
-      author: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
+      author: ORGANIZATION,
       publisher: ORGANIZATION,
-      isPartOf: WEBSITE,
+      isPartOf: { '@id': `${blogUrl}#blog` },
     },
     {
       '@type': 'WebPage',
@@ -279,7 +309,7 @@ export function articleGraph(lang: Locale, dict: Dictionary, post: Post): Node {
       primaryImageOfPage: { '@type': 'ImageObject', url: absolute(shareImage(lang, post.cover)), width: 1200, height: 630 },
       breadcrumb: { '@id': `${url}#breadcrumb` },
     },
-    breadcrumbAt(lang, dict, copy.title, url),
+    breadcrumbAt(lang, dict, copy.title, url, { name: dict.blog.crumb, url: blogUrl }),
     ...(copy.faq.length > 0 ? [faqPageAt(lang, url, copy.faq)] : [])
   );
 }
@@ -339,7 +369,7 @@ export function servicePageGraph(lang: Locale, dict: Dictionary, page: ServicePa
       areaServed: AREAS,
       availableChannel: {
         '@type': 'ServiceChannel',
-        serviceUrl: absolute(pagePath(lang, 'home')),
+        serviceUrl: url,
         availableLanguage: ['ar', 'en'],
       },
       image: absolute(shareImage(lang, page.cover)),

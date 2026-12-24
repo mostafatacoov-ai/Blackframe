@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
+import { blogIndexPath } from '@/config/blog';
 import { siteConfig, whatsappLink, type Locale } from '@/config/site';
 import { Logo } from '@/components/ui/Logo';
 import { SectionLink } from '@/components/ui/SectionLink';
@@ -33,6 +35,7 @@ export function Navbar({ lang, nav, common, social }: NavbarProps) {
   const pathname = usePathname();
   const otherLang: Locale = lang === 'en' ? 'ar' : 'en';
   const wa = whatsappLink(common.whatsapp_message);
+  const onBlog = pathname === blogIndexPath(lang) || pathname.startsWith(`${blogIndexPath(lang)}/`);
 
   // Header background + reading progress bar with cached document height (no per-scroll layout read).
   useEffect(() => {
@@ -177,7 +180,7 @@ export function Navbar({ lang, nav, common, social }: NavbarProps) {
                   lang={lang}
                   id={id}
                   aria-current={active === id ? 'true' : undefined}
-                  className={`block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+                  className={`block rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
                     active === id ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white'
                   }`}
                 >
@@ -185,6 +188,17 @@ export function Navbar({ lang, nav, common, social }: NavbarProps) {
                 </SectionLink>
               </li>
             ))}
+            <li>
+              <Link
+                href={blogIndexPath(lang)}
+                aria-current={onBlog ? 'page' : undefined}
+                className={`block rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                  onBlog ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {nav.blog}
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -254,6 +268,19 @@ export function Navbar({ lang, nav, common, social }: NavbarProps) {
                 </SectionLink>
               </li>
             ))}
+            <li className="animate-fade-up" style={{ animationDelay: `${SECTIONS.length * 50}ms` }}>
+              <Link
+                href={blogIndexPath(lang)}
+                onClick={closeMenu}
+                aria-current={onBlog ? 'page' : undefined}
+                className={`flex items-baseline gap-4 border-b border-white/[0.06] py-4 font-display text-3xl font-semibold transition-colors ${
+                  onBlog ? 'text-brand-accent' : 'text-white hover:text-brand-accent'
+                }`}
+              >
+                <span className="font-mono text-xs text-brand-accent">0{SECTIONS.length + 1}</span>
+                {nav.blog}
+              </Link>
+            </li>
           </ul>
           <div className="mt-auto space-y-3 pt-10">
             <SectionLink lang={lang} id="contact" onClick={closeMenu} className="btn-primary w-full">

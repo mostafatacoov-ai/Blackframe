@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: url(lang),
       lastModified: newest,
       alternates: { languages: { en: url('en'), ar: url('ar'), 'x-default': url('en') } },
+      images: [`${siteConfig.url}${shareImage(lang, 'home')}`],
     };
   });
 

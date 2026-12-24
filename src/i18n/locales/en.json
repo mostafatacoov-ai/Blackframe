@@ -39,6 +39,7 @@
     "printing": "3D printing",
     "about": "About",
     "process": "Process",
+    "blog": "Blog",
     "contact": "Contact",
     "start_project": "Start a project"
   },
@@ -165,7 +166,13 @@
       }
     ],
     "print3d_link": "See how it works",
-    "inquire_link": "Start this project"
+    "inquire_link": "Start this project",
+    "explore_service": "Explore service",
+    "other_services_eyebrow": "More services",
+    "other_services_title": "Everything else our studio builds",
+    "page_cta_primary": "Request a quote",
+    "page_cta_whatsapp": "Chat on WhatsApp",
+    "page_deliverables_eyebrow": "What is included"
   },
   "work": {
     "eyebrow": "Selected work",
@@ -591,8 +598,12 @@
       "description": "What happens to the information you send through the Black Frame website: what we collect, what we use it for, where it is kept and how to have it deleted."
     },
     "title": "Privacy",
+    "eyebrow": "Legal & privacy",
     "intro": "This page explains what happens to the information you give us on this website.",
     "updated": "Last updated:",
+    "toc_title": "Contents",
+    "contact_title": "Questions about your data?",
+    "contact_text": "Write to us anytime to ask what we hold, correct it, or have it deleted.",
     "sections": [
       {
         "title": "Who is responsible",
@@ -641,6 +652,11 @@
       "description": "Guides on what a website costs in Egypt and Saudi Arabia, contractor and e-commerce sites, and bilingual Arabic and English builds, from a web studio in Cairo."
     },
     "crumb": "Blog",
+    "all_filter": "All",
+    "featured": "Featured",
+    "toc_title": "On this page",
+    "showing_count": "Showing {count} articles",
+    "updated_label": "Updated",
     "min_read": "{minutes} min read",
     "read": "Read the article",
     "faq_title": "Questions from this article",
