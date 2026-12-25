@@ -188,4 +188,28 @@ export const projects: Project[] = [
       },
     },
   },
+  {
+    slug: 'karimsamy',
+    name: 'Karim Samy',
+    url: 'https://karimsamy.com/',
+    displayUrl: 'karimsamy.com',
+    category: 'corporate',
+    market: 'eg',
+    stack: ['HTML', 'CSS', 'WebGL'],
+    images: img('karimsamy', false),
+    content: {
+      en: {
+        industry: 'Filmmaking & VFX',
+        summary:
+          'A bilingual personal site for a Cairo filmmaker and VFX director: an interactive 3D name visitors can print, turn and light, a 1:72 scale 3D printing story, and 27 years of work from 1999 to today.',
+        highlights: ['Interactive 3D name', '1:72 scale printing', 'Arabic & English'],
+      },
+      ar: {
+        industry: 'الإخراج والمؤثرات البصرية',
+        summary:
+          'موقع شخصي ثنائي اللغة لمخرج ومشرف مؤثرات بصرية في القاهرة: اسم ثلاثي الأبعاد تفاعلي يطبعّه الزائر ويدوّره ويغيّر إضاءته، وحكاية الطباعة بمقياس 1:72، و27 عامًا من العمل من 1999 حتى اليوم.',
+        highlights: ['اسم ثلاثي الأبعاد تفاعلي', 'طباعة بمقياس 1:72', 'عربي وإنجليزي'],
+      },
+    },
+  },
 ];
